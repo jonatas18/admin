@@ -35,6 +35,19 @@
     if(ap && !ap.hasChildNodes()) ap.innerHTML = SHELL_APPBAR;
     var sb = document.getElementById("sidebar");
     if(sb && !sb.hasChildNodes()) sb.innerHTML = SHELL_SIDEBAR;
+    /* véu que cobre o resto da tela quando o menu abre no celular */
+    if(!document.getElementById("scrim")){
+      var sc = document.createElement("div");
+      sc.className = "scrim"; sc.id = "scrim";
+      document.body.appendChild(sc);
+    }
+  }
+  function fecharNav(){
+    var side = document.querySelector(".sidebar");
+    if(side) side.classList.remove("open");
+    var sc = document.getElementById("scrim");
+    if(sc) sc.classList.remove("on");
+    document.body.classList.remove("nav-open");
   }
   injetarShell();
   window.ADMIN = {
@@ -88,9 +101,16 @@
     if(out) out.addEventListener("click", function(){ ADMIN.logout(); });
     var menu = document.getElementById("btn-menu");
     var side = document.querySelector(".sidebar");
-    if(menu && side) menu.addEventListener("click", function(){ side.classList.toggle("open"); });
-    document.querySelectorAll(".nav a").forEach(function(a){
-      a.addEventListener("click", function(){ if(side) side.classList.remove("open"); });
+    if(menu && side) menu.addEventListener("click", function(){
+      var open = side.classList.toggle("open");
+      var sc = document.getElementById("scrim");
+      if(sc) sc.classList.toggle("on", open);
+      document.body.classList.toggle("nav-open", open);
     });
+    document.querySelectorAll(".nav a").forEach(function(a){
+      a.addEventListener("click", function(){ fecharNav(); });
+    });
+    var sc0 = document.getElementById("scrim");
+    if(sc0) sc0.addEventListener("click", function(){ fecharNav(); });
   });
 })();
