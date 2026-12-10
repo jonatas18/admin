@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dispositivos — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: dispositivos.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/dispositivos/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-kZZurf3sIudapE4wy7np5gSr17f9PhyuRdXoV5pbMQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Dispositivos</h1><div class="sub">Desktop, notebook, smartphone e tablet, e sistemas operacionais.</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="grid two">
+      <div class="card"><h2>Por dispositivo</h2><p class="hint">Quantidade de testes por tipo de dispositivo.</p><div id="por-dev"><p class="mut">Carregando…</p></div></div>
+      <div class="card"><h2>Por sistema operacional</h2><p class="hint">Inferido a partir do dispositivo registrado.</p><div id="por-os"><p class="mut">Carregando…</p></div></div>
+    </div>
+    <p class="mut small" style="margin-top:14px">A separação entre smartphone e tablet e entre desktop e notebook é aproximada: o navegador nem sempre distingue esses formatos com certeza.</p>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function tabela(el, mapa, rotulo){
+    var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
+    arr.sort(function(a,b){ return b[1]-a[1]; });
+    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados.</p>'; return; }
+    var tot=0; arr.forEach(function(x){ tot+=x[1]; });
+    var h='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:40%">%</th></tr></thead><tbody>';
+    arr.forEach(function(x){
+      var pc=tot? Math.round(x[1]/tot*100):0;
+      h+='<tr><td>'+ADMIN.esc(x[0]||"Não identificado")+'</td><td class="num">'+ADMIN.fmtInt(x[1])+'</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
+    });
+    el.innerHTML=h+'</tbody></table>';
+  }
+  function osDe(dev){
+    dev=(dev||"").toLowerCase();
+    if(dev.indexOf("iphone")!==-1||dev.indexOf("ipad")!==-1) return "iOS";
+    if(dev.indexOf("android")!==-1) return "Android";
+    if(dev.indexOf("windows")!==-1) return "Windows";
+    if(dev.indexOf("mac")!==-1) return "macOS";
+    if(dev.indexOf("linux")!==-1) return "Linux";
+    return "Não identificado";
+  }
+  function formaDe(dev){
+    dev=(dev||"").toLowerCase();
+    if(dev.indexOf("iphone")!==-1||dev.indexOf("android")!==-1) return "Smartphone";
+    if(dev.indexOf("ipad")!==-1) return "Tablet";
+    if(dev.indexOf("windows")!==-1||dev.indexOf("mac")!==-1||dev.indexOf("linux")!==-1) return "Desktop / Notebook";
+    return "Não identificado";
+  }
+  function carregar(){
+    $("erro").textContent="";
+    ADMIN.lerNo("private/research", 1000).then(function(res){
+      var porForma={}, porOS={};
+      res.forEach(function(r){
+        var f=formaDe(r.dev), o=osDe(r.dev);
+        porForma[f]=(porForma[f]||0)+1; porOS[o]=(porOS[o]||0)+1;
+      });
+      tabela($("por-dev"), porForma, "Dispositivo");
+      tabela($("por-os"), porOS, "Sistema operacional");
+    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+  }
+  $("btn-atualizar").addEventListener("click", carregar);
+  window.onAdminAuth=function(){ carregar(); };
+  ADMIN.guard("/dispositivos/");
+})();
+</script>
+</body>
+</html>

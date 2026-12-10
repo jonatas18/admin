@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medições — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: listagem de medições.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/medicoes/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-eDWSVF/yUCdJ1s+HJChCTC4UNu+UE8/Yoz3fgKrq5As='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Medições</h1><div class="sub">Listagem, filtros e exportação. Base: histórico público e pesquisa privada.</div></div>
+      <div style="display:flex; gap:8px">
+        <button class="btn" id="btn-csv" type="button">Exportar CSV</button>
+        <button class="btn" id="btn-json" type="button">Exportar JSON</button>
+      </div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="card">
+      <div class="filters">
+        <div><label for="f-id">Pesquisar por ID</label><input id="f-id" type="text" placeholder="ex.: mxglsykk…" autocomplete="off"></div>
+        <div><label for="f-periodo">Período</label><select id="f-periodo"><option value="0">Todos</option><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></div>
+        <div><label for="f-op">Operadora</label><select id="f-op"><option value="">Todas</option></select></div>
+        <div><label for="f-nav">Navegador</label><select id="f-nav"><option value="">Todos</option></select></div>
+        <div><label for="f-dev">Dispositivo</label><select id="f-dev"><option value="">Todos</option></select></div>
+        <div><label for="f-loc">Localização (UF)</label><select id="f-loc"><option value="">Todas</option></select></div>
+        <div><button class="btn pri" id="btn-filtrar" type="button">Filtrar</button></div>
+        <div><button class="btn" id="btn-limpar" type="button">Limpar</button></div>
+      </div>
+      <p class="mut small" id="resumo">Carregando…</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Data</th><th class="num">Down</th><th class="num">Up</th><th class="num">Ping</th><th class="num">Jitter</th><th>Servidor</th><th>Operadora</th><th>Navegador</th><th>Dispositivo</th><th>UF</th><th>Status</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      </div>
+      <p class="mut small" id="paginacao"></p>
+    </div>
+    <div class="card" id="detalhe" style="margin-top:14px" hidden>
+      <h2>Detalhe da medição</h2>
+      <p class="hint" id="det-id">—</p>
+      <div id="det-corpo"></div>
+      <p style="margin-top:12px"><button class="btn" id="btn-fechar-det" type="button">Fechar</button></p>
+    </div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var DIA=24*60*60*1000;
+  var TODOS=[], FILTRADOS=[], PAG=0, POR_PAG=25;
+  var RES_MAP={};
+  function porUF(r){
+    /* UF vem do campo country/regiao quando disponivel; usa region como UF se tiver 2 letras */
+    var reg=(r.region||"").trim();
+    if(/^[A-Za-z]{2}$/.test(reg)) return reg.toUpperCase();
+    return "";
+  }
+  function statusDe(t){
+    var prob=[];
+    if(!(typeof t.d==="number"&&t.d>0)) prob.push("download inválido");
+    if(!(typeof t.u==="number"&&t.u>=0)) prob.push("upload inválido");
+    if(!(typeof t.p==="number"&&t.p>=0)) prob.push("ping inválido");
+    if(!t.srv) prob.push("sem servidor");
+    if(!t.cc) prob.push("sem país");
+    return prob;
+  }
+  function preencherSelect(id, valores){
+    var sel=$(id), cur=sel.value;
+    var ops='<option value="">'+ (id==="f-op"?"Todas": id==="f-nav"?"Todos": id==="f-dev"?"Todos":"Todas") +'</option>';
+    valores.slice().sort().forEach(function(v){ ops+='<option value="'+ADMIN.esc(v)+'">'+ADMIN.esc(v)+'</option>'; });
+    sel.innerHTML=ops; sel.value=cur;
+  }
+  function aplicarFiltros(){
+    var idq=$("f-id").value.trim().toLowerCase();
+    var per=parseInt($("f-periodo").value,10)||0;
+    var op=$("f-op").value, nav=$("f-nav").value, dev=$("f-dev").value, uf=$("f-loc").value;
+    var agora=Date.now();
+    FILTRADOS=TODOS.filter(function(t){
+      if(idq && (t._key||"").toLowerCase().indexOf(idq)===-1) return false;
+      if(per && t.at < agora-per*DIA) return false;
+      var r=RES_MAP[t._key]||{};
+      if(op && (r.isp||"")!==op) return false;
+      if(nav && (r.brw||"")!==nav) return false;
+      if(dev && (r.dev||"")!==dev) return false;
+      if(uf && porUF(r)!==uf) return false;
+      return true;
+    });
+    PAG=0; render();
+  }
+  function render(){
+    var tb=$("tb");
+    var total=FILTRADOS.length;
+    var ini=PAG*POR_PAG, fim=Math.min(total, ini+POR_PAG);
+    var inv=FILTRADOS.filter(function(t){ return statusDe(t).length>0; }).length;
+    $("resumo").textContent="Exibindo "+(total? (ini+1)+"–"+fim : 0)+" de "+ADMIN.fmtInt(total)+" medições · "+ADMIN.fmtInt(inv)+" com problema.";
+    if(!total){ tb.innerHTML='<tr><td colspan="13" class="mut">Nenhuma medição encontrada com esses filtros.</td></tr>'; $("paginacao").textContent=""; return; }
+    var h="";
+    FILTRADOS.slice(ini,fim).forEach(function(t){
+      var r=RES_MAP[t._key]||{};
+      var prob=statusDe(t);
+      var st = prob.length? '<span class="badge bad">Inválido</span>' : '<span class="badge ok">OK</span>';
+      h+='<tr><td class="mono">'+ADMIN.esc(t._key||"")+'</td><td>'+ADMIN.fmtData(t.at)+'</td>'
+        +'<td class="num">'+(typeof t.d==="number"?ADMIN.fmt1(t.d):"–")+'</td>'
+        +'<td class="num">'+(typeof t.u==="number"?ADMIN.fmt1(t.u):"–")+'</td>'
+        +'<td class="num">'+(typeof t.p==="number"?ADMIN.fmt1(t.p):"–")+'</td>'
+        +'<td class="num">'+(typeof t.jit==="number"?ADMIN.fmt1(t.jit):"–")+'</td>'
+        +'<td>'+ADMIN.esc(t.srv||"")+'</td>'
+        +'<td>'+ADMIN.esc(r.isp||"")+'</td>'
+        +'<td>'+ADMIN.esc(r.brw||"")+'</td>'
+        +'<td>'+ADMIN.esc(r.dev||"")+'</td>'
+        +'<td>'+ADMIN.esc(porUF(r))+'</td>'
+        +'<td>'+st+'</td>'
+        +'<td><button class="btn" data-det="'+ADMIN.esc(t._key||"")+'" type="button">Ver</button></td></tr>';
+    });
+    tb.innerHTML=h;
+    var paginas=Math.ceil(total/POR_PAG);
+    $("paginacao").innerHTML = paginas>1
+      ? '<button class="btn" id="pg-ant" type="button" '+(PAG===0?"disabled":"")+'>← Anterior</button> Página '+(PAG+1)+' de '+paginas+' <button class="btn" id="pg-prox" type="button" '+(PAG>=paginas-1?"disabled":"")+'>Próxima →</button>'
+      : "";
+    var pa=$("pg-ant"), pp=$("pg-prox");
+    if(pa) pa.addEventListener("click", function(){ if(PAG>0){ PAG--; render(); } });
+    if(pp) pp.addEventListener("click", function(){ if(PAG<paginas-1){ PAG++; render(); } });
+    tb.querySelectorAll("button[data-det]").forEach(function(b){
+      b.addEventListener("click", function(){ mostrarDetalhe(b.getAttribute("data-det")); });
+    });
+  }
+  function mostrarDetalhe(key){
+    var t=null; TODOS.forEach(function(x){ if(x._key===key) t=x; });
+    if(!t) return;
+    var r=RES_MAP[key]||{};
+    var prob=statusDe(t);
+    $("det-id").textContent="ID: "+key;
+    var rows=[
+      ["Data", ADMIN.fmtData(t.at)],
+      ["Download (Mbps)", (typeof t.d==="number"?ADMIN.fmt1(t.d):"–")],
+      ["Upload (Mbps)", (typeof t.u==="number"?ADMIN.fmt1(t.u):"–")],
+      ["Ping (ms)", (typeof t.p==="number"?ADMIN.fmt1(t.p):"–")],
+      ["Jitter (ms)", (typeof t.jit==="number"?ADMIN.fmt1(t.jit):"–")],
+      ["Servidor", t.srv||"–"],
+      ["Classificação", t.cls||"–"],
+      ["País", t.cc||"–"],
+      ["Operadora", r.isp||"–"],
+      ["Navegador", r.brw||"–"],
+      ["Dispositivo", r.dev||"–"],
+      ["Cidade / Região", [r.city, r.region].filter(Boolean).join(" / ")||"–"],
+      ["País (pesquisa)", r.country||"–"],
+      ["Status", prob.length? ("Inválido: "+prob.join("; ")) : "OK"]
+    ];
+    var h='<table><tbody>';
+    rows.forEach(function(x){ h+='<tr><th style="width:180px">'+ADMIN.esc(x[0])+'</th><td>'+ADMIN.esc(String(x[1]))+'</td></tr>'; });
+    $("det-corpo").innerHTML=h+'</tbody></table><p class="mut small" style="margin-top:10px">IP e coordenadas não são exibidos aqui, por privacidade.</p>';
+    $("detalhe").hidden=false;
+    $("detalhe").scrollIntoView({behavior:"smooth"});
+  }
+  $("btn-fechar-det").addEventListener("click", function(){ $("detalhe").hidden=true; });
+  function baixar(nome, conteudo, tipo){
+    var b=new Blob([conteudo], {type:tipo});
+    var u=URL.createObjectURL(b);
+    var a=document.createElement("a"); a.href=u; a.download=nome; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
+  }
+  function exportarCSV(){
+    var cols=["id","at","data","download","upload","ping","jitter","servidor","classe","pais","operadora","navegador","dispositivo","cidade","regiao","status"];
+    var linhas=[cols.join(",")];
+    FILTRADOS.forEach(function(t){
+      var r=RES_MAP[t._key]||{};
+      var prob=statusDe(t);
+      var vals=[t._key, t.at, new Date(t.at).toISOString(), t.d??"", t.u??"", t.p??"", t.jit??"", t.srv||"", t.cls||"", t.cc||"", r.isp||"", r.brw||"", r.dev||"", r.city||"", r.region||"", prob.length? "invalido":"ok"];
+      linhas.push(vals.map(function(v){ v=String(v).replace(/"/g,'""'); return '"'+v+'"'; }).join(","));
+    });
+    baixar("medicoes.csv", linhas.join("\n"), "text/csv");
+  }
+  function exportarJSON(){
+    var out=FILTRADOS.map(function(t){
+      var r=RES_MAP[t._key]||{};
+      return {id:t._key, at:t.at, download:t.d, upload:t.u, ping:t.p, jitter:t.jit, servidor:t.srv, classe:t.cls, pais:t.cc, operadora:r.isp||null, navegador:r.brw||null, dispositivo:r.dev||null, cidade:r.city||null, regiao:r.region||null, status: statusDe(t).length? "invalido":"ok"};
+    });
+    baixar("medicoes.json", JSON.stringify(out, null, 2), "application/json");
+  }
+  $("btn-csv").addEventListener("click", exportarCSV);
+  $("btn-json").addEventListener("click", exportarJSON);
+  $("btn-filtrar").addEventListener("click", aplicarFiltros);
+  $("btn-limpar").addEventListener("click", function(){
+    $("f-id").value=""; $("f-periodo").value="7"; $("f-op").value=""; $("f-nav").value=""; $("f-dev").value=""; $("f-loc").value="";
+    aplicarFiltros();
+  });
+  $("f-id").addEventListener("input", function(){ aplicarFiltros(); });
+  window.onAdminAuth=function(){
+    $("erro").textContent="";
+    Promise.all([ADMIN.lerNo("public/history", 1000), ADMIN.lerNo("private/research", 1000)]).then(function(res){
+      TODOS=res[0];
+      res[1].forEach(function(r){
+        /* casa a pesquisa com o histórico pela chave (mesmo id de teste quando houver) ou pela data aproximada */
+        RES_MAP[r._key]=r;
+      });
+      /* tenta casar por timestamp quando a chave difere: usa o registro de pesquisa com 'at' mais próximo */
+      var porAt={};
+      res[1].forEach(function(r){ porAt[r.at]=r; });
+      TODOS.forEach(function(t){
+        if(!RES_MAP[t._key] && porAt[t.at]) RES_MAP[t._key]=porAt[t.at];
+      });
+      var ops={}, navs={}, devs={}, ufs={};
+      TODOS.forEach(function(t){
+        var r=RES_MAP[t._key]||{};
+        if(r.isp) ops[r.isp]=1;
+        if(r.brw) navs[r.brw]=1;
+        if(r.dev) devs[r.dev]=1;
+        var u=porUF(r); if(u) ufs[u]=1;
+      });
+      preencherSelect("f-op", Object.keys(ops));
+      preencherSelect("f-nav", Object.keys(navs));
+      preencherSelect("f-dev", Object.keys(devs));
+      preencherSelect("f-loc", Object.keys(ufs));
+      aplicarFiltros();
+    }).catch(function(){
+      $("erro").textContent="Não consegui carregar as medições. Recarregue a página.";
+    });
+  };
+  ADMIN.guard("/medicoes/");
+})();
+</script>
+</body>
+</html>

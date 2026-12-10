@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Localizações — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: localizações.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/localizacoes/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-mduIVfEJrWfol5M4IjMtUXvDTOx0k0c1xvfwY2P3ku4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Localizações</h1><div class="sub">Distribuição geográfica agregada. Nunca são exibidos endereço, coordenadas precisas ou IP.</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="grid two">
+      <div class="card"><h2>Por estado (UF)</h2><p class="hint">Quantidade de testes por estado, quando a UF foi identificada.</p><div id="por-uf"><p class="mut">Carregando…</p></div></div>
+      <div class="card"><h2>Por município</h2><p class="hint">Municípios com ao menos 1 teste. Só são exibidos municípios com volume suficiente.</p><div id="por-mun"><p class="mut">Carregando…</p></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Por região</h2><p class="hint">Quantidade de testes por região do país (derivado da UF).</p><div id="por-reg"><p class="mut">Carregando…</p></div></div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var REGIAO={AC:"Norte",AL:"Nordeste",AP:"Norte",AM:"Norte",BA:"Nordeste",CE:"Nordeste",DF:"Centro-Oeste",ES:"Sudeste",GO:"Centro-Oeste",MA:"Nordeste",MT:"Centro-Oeste",MS:"Centro-Oeste",MG:"Sudeste",PA:"Norte",PB:"Nordeste",PR:"Sul",PE:"Nordeste",PI:"Nordeste",RJ:"Sudeste",RN:"Nordeste",RS:"Sul",RO:"Norte",RR:"Norte",SC:"Sul",SP:"Sudeste",SE:"Nordeste",TO:"Norte"};
+  function tabela(el, mapa, rotulo, min){
+    var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
+    arr=arr.filter(function(x){ return x[1]>=(min||1); });
+    arr.sort(function(a,b){ return b[1]-a[1]; });
+    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados suficientes.</p>'; return; }
+    var tot=0; arr.forEach(function(x){ tot+=x[1]; });
+    var h='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:40%">%</th></tr></thead><tbody>';
+    arr.forEach(function(x){
+      var pc=tot? Math.round(x[1]/tot*100):0;
+      h+='<tr><td>'+ADMIN.esc(x[0])+'</td><td class="num">'+ADMIN.fmtInt(x[1])+'</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
+    });
+    el.innerHTML=h+'</tbody></table>';
+  }
+  function carregar(){
+    $("erro").textContent="";
+    ADMIN.lerNo("private/research", 1000).then(function(res){
+      var porUF={}, porMun={}, porReg={};
+      res.forEach(function(r){
+        var reg=(r.region||"").trim();
+        var uf=/^[A-Za-z]{2}$/.test(reg)? reg.toUpperCase() : "";
+        if(uf){ porUF[uf]=(porUF[uf]||0)+1; var rg=REGIAO[uf]||"Não identificado"; porReg[rg]=(porReg[rg]||0)+1; }
+        var mun=(r.city||"").trim();
+        if(mun){ porMun[mun]=(porMun[mun]||0)+1; }
+      });
+      tabela($("por-uf"), porUF, "UF", 1);
+      tabela($("por-mun"), porMun, "Município", 1);
+      tabela($("por-reg"), porReg, "Região", 1);
+    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+  }
+  $("btn-atualizar").addEventListener("click", carregar);
+  window.onAdminAuth=function(){ carregar(); };
+  ADMIN.guard("/localizacoes/");
+})();
+</script>
+</body>
+</html>

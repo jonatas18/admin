@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servidores — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: servidores.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/servidores/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-F+FSvGwTC5Hd0AP2FHJ9+HsTNV11Ek2TiEZ8pg+x2cU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Servidores</h1><div class="sub">Status, latência e disponibilidade dos servidores usados pelo teste de velocidade.</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="card">
+      <h2>Servidores de teste</h2>
+      <p class="hint">Verificação ao vivo (o tempo de resposta é medido no seu navegador agora).</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Servidor</th><th>Tipo</th><th>Status</th><th class="num">Tempo de resposta</th><th class="num">Testes</th></tr></thead>
+        <tbody id="tb-srv"><tr><td colspan="5" class="mut">Verificando…</td></tr></tbody>
+      </table></div>
+    </div>
+    <p class="mut small" style="margin-top:14px">O cadastro de servidores próprios e o histórico de falhas ficam nas Configurações. Os servidores atuais são os do Cloudflare e do M-Lab, usados pelo teste.</p>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var ALVOS=[
+    {nome:"Cloudflare", tipo:"Download / Upload", url:"https://speed.cloudflare.com/__down?bytes=0"},
+    {nome:"M-Lab NDT7", tipo:"Download / Upload", url:"https://ndt7.measurementlab.net/"}
+  ];
+  function carregar(){
+    $("erro").textContent="";
+    ADMIN.lerNo("public/history", 1000).then(function(hist){
+      var porSrv={};
+      hist.forEach(function(t){ var s=(t.srv||"").trim()||"Não identificado"; porSrv[s]=(porSrv[s]||0)+1; });
+      var linhas=ALVOS.map(function(a){
+        return {nome:a.nome, tipo:a.tipo, url:a.url, testes:0};
+      });
+      /* conta testes por servidor (por nome aproximado) */
+      linhas.forEach(function(l){
+        Object.keys(porSrv).forEach(function(k){
+          if(k.toLowerCase().indexOf(l.nome.split(" ")[0].toLowerCase())!==-1) l.testes+=porSrv[k];
+        });
+      });
+      var feitas=0, rows=[];
+      linhas.forEach(function(l, idx){
+        var t0=performance.now();
+        fetch(l.url,{method:"GET",mode:"no-cors",cache:"no-store"}).then(function(){ l.ms=Math.round(performance.now()-t0); l.on=true; })
+        .catch(function(){ l.on=false; })
+        .finally(function(){
+          feitas++;
+          if(feitas===linhas.length){
+            var h="";
+            linhas.forEach(function(x){
+              h+='<tr><td>'+ADMIN.esc(x.nome)+'</td><td>'+ADMIN.esc(x.tipo)+'</td><td>'+(x.on?'<span class="badge ok">Online</span>':'<span class="badge bad">Offline</span>')+'</td><td class="num">'+(x.on? x.ms+" ms" : "–")+'</td><td class="num">'+ADMIN.fmtInt(x.testes)+'</td></tr>';
+            });
+            $("tb-srv").innerHTML=h;
+          }
+        });
+      });
+    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+  }
+  $("btn-atualizar").addEventListener("click", carregar);
+  window.onAdminAuth=function(){ carregar(); };
+  ADMIN.guard("/servidores/");
+})();
+</script>
+</body>
+</html>

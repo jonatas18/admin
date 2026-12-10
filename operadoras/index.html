@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operadoras — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: operadoras.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/operadoras/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-MGnWAr2c8kh9lOHJoey1tOiLSA99BhP3Wdhj5+DJdD8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Operadoras</h1><div class="sub">Desempenho por operadora e identificação de aliases (nomes diferentes da mesma operadora).</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="card">
+      <h2>Operadoras por quantidade de testes</h2>
+      <p class="hint">Média de download, upload e latência por operadora.</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Operadora</th><th class="num">Testes</th><th class="num">Download médio</th><th class="num">Upload médio</th><th class="num">Latência média</th></tr></thead>
+        <tbody id="tb-op"><tr><td colspan="5" class="mut">Carregando…</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Aliases conhecidos</h2>
+      <p class="hint">Nomes diferentes que se referem à mesma operadora e são agrupados na exibição pública. O cadastro de novos aliases fica nas Configurações (regras do banco).</p>
+      <div id="aliases"><p class="mut">Carregando…</p></div>
+    </div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var ALIASES={"Sebratel":["Sebratel","Sebratel Telecom"],"Cloudflare London, LLC":["Cloudflare London, LLC"]};
+  function carregar(){
+    $("erro").textContent="";
+    ADMIN.lerNo("private/research", 1000).then(function(res){
+      var m={};
+      res.forEach(function(r){
+        var op=(r.isp||"").trim()||"Não identificado";
+        if(!m[op]) m[op]={n:0, d:[], u:[], p:[]};
+        m[op].n++;
+        if(typeof r.d==="number") m[op].d.push(r.d);
+        if(typeof r.u==="number") m[op].u.push(r.u);
+        if(typeof r.p==="number") m[op].p.push(r.p);
+      });
+      var arr=Object.keys(m).map(function(k){ return [k, m[k]]; });
+      arr.sort(function(a,b){ return b[1].n-a[1].n; });
+      function med(a){ if(!a.length) return null; var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+      if(!arr.length){ $("tb-op").innerHTML='<tr><td colspan="5" class="mut">Sem dados.</td></tr>'; }
+      else{
+        var h="";
+        arr.forEach(function(x){
+          h+='<tr><td>'+ADMIN.esc(x[0])+'</td><td class="num">'+ADMIN.fmtInt(x[1].n)+'</td><td class="num">'+(med(x[1].d)==null?"–":ADMIN.fmt1(med(x[1].d)))+'</td><td class="num">'+(med(x[1].u)==null?"–":ADMIN.fmt1(med(x[1].u)))+'</td><td class="num">'+(med(x[1].p)==null?"–":ADMIN.fmt1(med(x[1].p)))+'</td></tr>';
+        });
+        $("tb-op").innerHTML=h;
+      }
+      var ah='<table><thead><tr><th>Operadora</th><th>Aliases agrupados</th></tr></thead><tbody>';
+      Object.keys(ALIASES).forEach(function(k){ ah+='<tr><td>'+ADMIN.esc(k)+'</td><td>'+ADMIN.esc(ALIASES[k].join(", "))+'</td></tr>'; });
+      $("aliases").innerHTML=ah+'</tbody></table>';
+    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+  }
+  $("btn-atualizar").addEventListener("click", carregar);
+  window.onAdminAuth=function(){ carregar(); };
+  ADMIN.guard("/operadoras/");
+})();
+</script>
+</body>
+</html>

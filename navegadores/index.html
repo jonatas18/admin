@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navegadores — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: navegadores.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/navegadores/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-+9eTqcQyvtB6XW4fp5IkBw/OLcky2mp9CJo4tc53zz0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Navegadores</h1><div class="sub">Distribuição dos navegadores identificados nos testes (pesquisa privada).</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="grid two">
+      <div class="card"><h2>Por navegador</h2><p class="hint">Quantidade de testes por navegador.</p><div id="por-nav"><p class="mut">Carregando…</p></div></div>
+      <div class="card"><h2>Por navegador e sistema</h2><p class="hint">Navegador × dispositivo (quando identificado).</p><div id="por-nav-dev"><p class="mut">Carregando…</p></div></div>
+    </div>
+    <p class="mut small" style="margin-top:14px">A versão do navegador só é registrada quando o navegador a expõe. Safari e Firefox geralmente não informam a versão principal.</p>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function tabela(el, mapa, rotulo){
+    var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
+    arr.sort(function(a,b){ return b[1]-a[1]; });
+    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados.</p>'; return; }
+    var tot=0; arr.forEach(function(x){ tot+=x[1]; });
+    var h='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:40%">%</th></tr></thead><tbody>';
+    arr.forEach(function(x){
+      var pc=tot? Math.round(x[1]/tot*100):0;
+      h+='<tr><td>'+ADMIN.esc(x[0]||"Não identificado")+'</td><td class="num">'+ADMIN.fmtInt(x[1])+'</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
+    });
+    el.innerHTML=h+'</tbody></table>';
+  }
+  function carregar(){
+    $("erro").textContent="";
+    ADMIN.lerNo("private/research", 1000).then(function(res){
+      var porNav={}, porNavDev={};
+      res.forEach(function(r){
+        var nv=(r.brw||"").trim()||"Não identificado";
+        var dv=(r.dev||"").trim()||"Não identificado";
+        porNav[nv]=(porNav[nv]||0)+1;
+        var k=nv+" · "+dv; porNavDev[k]=(porNavDev[k]||0)+1;
+      });
+      tabela($("por-nav"), porNav, "Navegador");
+      tabela($("por-nav-dev"), porNavDev, "Navegador × dispositivo");
+    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+  }
+  $("btn-atualizar").addEventListener("click", carregar);
+  window.onAdminAuth=function(){ carregar(); };
+  ADMIN.guard("/navegadores/");
+})();
+</script>
+</body>
+</html>

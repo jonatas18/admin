@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configurações — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: configurações.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/configuracoes/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-STaPQnnB5ws2xLq3n6T927s387k2pmznCS78B22HHQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <nav class="nav">
+      <a data-r="/" href="/"><span class="ic">▦</span> Visão geral</a>
+      <a data-r="/medicoes/" href="/medicoes/"><span class="ic">≣</span> Medições</a>
+      <a data-r="/usuarios/" href="/usuarios/"><span class="ic">◉</span> Usuários</a>
+      <a data-r="/operadoras/" href="/operadoras/"><span class="ic">⌁</span> Operadoras</a>
+      <a data-r="/servidores/" href="/servidores/"><span class="ic">▣</span> Servidores</a>
+      <a data-r="/navegadores/" href="/navegadores/"><span class="ic">◍</span> Navegadores</a>
+      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic">▤</span> Dispositivos</a>
+      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic">◎</span> Localizações</a>
+      <div class="sep"></div>
+      <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
+      <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
+      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+    </nav>
+    <div class="side-foot">
+      <div>Conectado como</div>
+      <div class="who">…</div>
+      <button id="btn-sair" type="button">Sair da conta</button>
+      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Configurações</h1><div class="sub">Parâmetros gerais, retenção, coleta, limites e segurança.</div></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="grid two">
+      <div class="card">
+        <h2>Parâmetros gerais</h2>
+        <p class="hint">Valores em vigor hoje na plataforma.</p>
+        <div id="geral"><p class="mut">Carregando…</p></div>
+      </div>
+      <div class="card">
+        <h2>Retenção e coleta</h2>
+        <p class="hint">O que é guardado e por quanto tempo.</p>
+        <div id="ret"><p class="mut">Carregando…</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Alterar configurações</h2>
+      <p class="hint">As configurações ficam no nó admin/config do banco. Para salvar por aqui, é preciso liberar esse nó nas regras do Firebase. Enquanto isso, os valores abaixo são os que estão em vigor e só mudam com uma atualização do site.</p>
+      <p class="mut small">Valores atuais: teste com 8 s por fase, servidores Cloudflare + M-Lab, histórico global no Firebase, sem retenção automática (guardar tudo, por enquanto), limite de 1 registro a cada 20 s por navegador (anti-spam), sem coleta de tipo de conexão nem de 3G/4G/5G.</p>
+    </div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  window.onAdminAuth=function(){
+    $("geral").innerHTML='<table><tbody>'
+      +'<tr><th>Site</th><td>jonatasnapivosk.com.br</td></tr>'
+      +'<tr><th>Admin</th><td>admin.jonatasnapivosk.com.br</td></tr>'
+      +'<tr><th>Banco</th><td>Firebase Realtime Database (monitor-site-d5110)</td></tr>'
+      +'<tr><th>Autenticação</th><td>Firebase Authentication (e-mail + senha)</td></tr>'
+      +'<tr><th>Servidores de teste</th><td>Cloudflare + M-Lab</td></tr>'
+      +'</tbody></table>';
+    $("ret").innerHTML='<table><tbody>'
+      +'<tr><th>Retenção</th><td>Guardar tudo (sem rotina de exclusão)</td></tr>'
+      +'<tr><th>Anti-spam</th><td>1 registro a cada 20 s por navegador</td></tr>'
+      +'<tr><th>Dados coletados</th><td>Velocidade, latência, jitter, servidor, operadora, navegador, dispositivo, país, estado e cidade</td></tr>'
+      +'<tr><th>Não coletado</th><td>Tipo de conexão, 3G/4G/5G, IP exibido publicamente</td></tr>'
+      +'</tbody></table>';
+  };
+  ADMIN.guard("/configuracoes/");
+})();
+</script>
+</body>
+</html>
