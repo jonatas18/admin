@@ -127,3 +127,4 @@ canvas.chart{width:100%; height:220px; display:block}
   .topbar h1{font-size:18px}
   .grid.kpi{grid-template-columns:1fr}
 }
+.foot{margin-top:14px}
