@@ -135,6 +135,12 @@ input,select,textarea{font:inherit; color:var(--ink)}
 
 
 /* 5. Componentes ----------------------------------------------------------- */
+/* Ao vivo: igual ao site público — ponto vermelho pulsante */
+.livetitle{display:inline-flex;align-items:center;gap:7px}
+.livedot{width:9px;height:9px;border-radius:50%;background:#ef4444;flex:0 0 auto;position:relative}
+.livedot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ef4444;opacity:.6;animation:livepulse 1.6s ease-out infinite}
+@keyframes livepulse{0%{transform:scale(.6);opacity:.7}70%{transform:scale(1.15);opacity:0}100%{transform:scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.livedot::after{animation:none;opacity:0}}
 
 /* card e grades */
 .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
