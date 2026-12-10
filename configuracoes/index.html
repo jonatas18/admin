@@ -11,39 +11,9 @@
 <link rel="stylesheet" href="/admin.css">
 </head>
 <body>
-<header class="appbar">
-  <div class="brand-mini"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" width="34" height="34" onerror="this.remove()"></span><b>Admin</b></div>
-  <button id="btn-menu" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
-  <div class="userchip">
-    <span class="who"><small>Conectado como</small><b id="who-name">…</b></span>
-    <button id="btn-sair" type="button">Sair</button>
-  </div>
-</header>
+<header class="appbar" id="appbar"></header>
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" width="34" height="34" onerror="this.remove()"></span><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
-    <nav class="nav">
-      <a data-r="/" href="/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Visão geral</a>
-      <a data-r="/medicoes/" href="/medicoes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="16" x2="7" y2="11"/><line x1="12" y1="16" x2="12" y2="7"/><line x1="17" y1="16" x2="17" y2="4"/></svg></span> Medições</a>
-      <a data-r="/usuarios/" href="/usuarios/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16.5 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 15.5c2.3.6 3.8 2 4.3 4.5"/></svg></span> Usuários</a>
-      <a data-r="/operadoras/" href="/operadoras/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.8a10 10 0 0 1 13 0"/><path d="M8.8 16.2a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/></svg></span> Operadoras</a>
-      <a data-r="/servidores/" href="/servidores/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r="1" fill="currentColor" stroke="none"/></svg></span> Servidores</a>
-      <a data-r="/navegadores/" href="/navegadores/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span> Navegadores</a>
-      <a data-r="/dispositivos/" href="/dispositivos/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></span> Dispositivos</a>
-      <a data-r="/localizacoes/" href="/localizacoes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span> Localizações</a>
-      <a data-r="/mapas/" href="/mapas/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg></span> Mapas</a>
-      <div class="sep"></div>
-      <a data-r="/logs/" href="/logs/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span> Logs</a>
-      <a data-r="/seguranca/" href="/seguranca/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 2.8v6.1c0 4.9-3.2 9.1-7.5 10.6-4.3-1.5-7.5-5.7-7.5-10.6V5.3L12 2.5z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg></span> Segurança</a>
-      <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2"/></svg></span> Configurações</a>
-      <div class="sep"></div>
-      <a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4L10.5 13.5"/><path d="M20 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H10"/></svg></span> Ver o site público</a>
-    </nav>
-      <div class="who">…</div>
-      <button id="btn-sair" type="button">Sair da conta</button>
-      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
-    </div>
-  </aside>
+  <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
       <div><h1>Configurações</h1><div class="sub">Parâmetros gerais, retenção, coleta, limites e segurança.</div></div>
