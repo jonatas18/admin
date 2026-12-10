@@ -8,21 +8,150 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-izCueRFqmN33+MAWRhEqUB2bXV8yOI9iKJPCuNuQuWU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css">
+<style>
+/* admin.css — layout responsivo (vertical e horizontal) */
+:root{
+  --bg:#0b1220; --panel:#111a2b; --panel-2:#0e1626; --line:#1f2d3d;
+  --txt:#e6edf5; --mut:#7d91a6; --accent:#38bdf8; --danger:#f87171;
+  --side-w:248px; --bar-h:56px; --gap:14px; --r:14px;
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100dvh;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.mut{color:var(--mut)} .small{font-size:12.5px}
+
+/* ---------- Barra superior ---------- */
+.appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;min-height:calc(var(--bar-h) + var(--st));
+  padding:var(--st) calc(16px + var(--sr)) 0 calc(16px + var(--sl));background:rgba(11,18,32,.92);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand-mini{display:none;align-items:center;gap:8px;min-width:0}
+#btn-menu{display:none;order:-1;width:40px;height:40px;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line);border-radius:10px}
+.userchip{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.userchip .who{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.userchip .who small{color:var(--mut);font-size:11px}
+.userchip .who b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.avatar{position:relative;flex:none;width:34px;height:34px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#btn-sair{background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;white-space:nowrap}
+#btn-sair:hover,#btn-menu:hover,.btn:hover{border-color:var(--accent)}
+.mark{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#06202e;display:grid;place-items:center;font-weight:800;font-size:13px}
+
+.mark{position:relative;overflow:hidden}
+.mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--accent)}
+
+/* ---------- Estrutura ---------- */
+.shell{display:block}
+.main{min-width:0;padding:20px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl));max-width:1400px;margin:0 auto}
+
+/* ---------- Menu lateral (drawer no celular/tablet) ---------- */
+.sidebar{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(280px,84vw);background:var(--panel-2);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:calc(14px + var(--st)) 12px calc(14px + var(--sb)) calc(12px + var(--sl));
+  overflow-y:auto;overscroll-behavior:contain;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
+.sidebar.open,.sidebar.is-open,.sidebar.show,.sidebar.active,
+body.menu-open .sidebar,body.nav-open .sidebar,body.sidebar-open .sidebar,body.open .sidebar{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.5)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.brand b{display:block;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:var(--mut);word-break:break-all}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--txt);min-height:44px}
+.nav a:hover{background:rgba(56,189,248,.08)}
+.nav a.active,.nav a.on,.nav a[aria-current]{background:rgba(56,189,248,.14);color:var(--accent)}
+.nav .ic{display:grid;place-items:center;color:var(--mut)}
+.nav a.active .ic,.nav a.on .ic,.nav a[aria-current] .ic{color:var(--accent)}
+.sep{height:1px;background:var(--line);margin:8px 6px}
+
+/* ---------- Cabeçalho da página ---------- */
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--gap)}
+.topbar>div:first-child{min-width:0;flex:1 1 240px}
+h1{margin:0;font-size:clamp(20px,3.2vw,28px);line-height:1.2}
+h2{margin:0 0 2px;font-size:16px}
+.sub,.hint{color:var(--mut);font-size:13px;margin:2px 0 12px}
+.topbar .sub{margin-bottom:0}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 16px;min-height:40px}
+.err{margin:0 0 var(--gap);color:var(--danger)}
+.err:empty{display:none}
+
+/* ---------- Grades e cartões ---------- */
+.grid{display:grid;gap:var(--gap)}
+.grid+.grid{margin-top:var(--gap)}
+.grid.kpi{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.kpi .card{padding:14px}
+.card .v{font-size:clamp(22px,3vw,28px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.card .l{margin-top:4px;font-size:13px}
+.card .d{margin-top:2px;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+canvas.chart{display:block;width:100%;height:auto;max-width:100%}
+.foot{margin-top:var(--gap)}
+
+/* ---------- Tabelas (rolagem horizontal só quando precisa) ---------- */
+#recentes,#por-op,#por-nav{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.bar{height:8px;min-width:60px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+/* ---------- Desktop / tablet horizontal grande: menu fixo ---------- */
+@media (min-width:1024px){
+  .sidebar{transform:none;visibility:visible;box-shadow:none;width:var(--side-w)}
+  .appbar,.shell{margin-left:var(--side-w)}
+  .appbar{padding-left:20px}
+  #btn-menu,.brand-mini{display:none}
+  .main{padding:24px 28px 40px}
+}
+@media (max-width:1023.98px){
+  #btn-menu{display:inline-flex}
+  .brand-mini{display:flex}
+}
+
+/* ---------- Celular em pé ---------- */
+@media (max-width:600px){
+  body{font-size:14.5px}
+  .grid.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:14px}
+  .userchip .who{display:none}
+  .topbar .btn{width:100%}
+  .topbar>div:last-child{flex:1 1 100%}
+}
+@media (max-width:360px){
+  .grid.kpi{grid-template-columns:1fr}
+  .brand-mini b{display:none}
+}
+
+/* ---------- Celular / tablet deitado (pouca altura) ---------- */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--bar-h:46px}
+  .appbar{position:static}
+  .main{padding-top:12px}
+  .grid.kpi{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .card .v{font-size:22px}
+  .nav a{min-height:38px;padding:7px 12px}
+  .sub{margin-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+@media print{.sidebar,.appbar,#btn-atualizar{display:none!important}.appbar,.shell{margin:0}}
+</style>
 </head>
 <body>
 <header class="appbar">
-  <div class="brand-mini"><div class="mark">JN</div><b>Admin</b></div>
+  <div class="brand-mini"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" onerror="this.remove()"></span><b>Admin</b></div>
   <button id="btn-menu" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
   <div class="userchip">
-    <span class="avatar">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" onerror="this.remove()"></span>
     <span class="who"><small>Conectado como</small><b id="who-name">…</b></span>
     <button id="btn-sair" type="button">Sair</button>
   </div>
 </header>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+    <div class="brand"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" onerror="this.remove()"></span><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
     <nav class="nav">
       <a data-r="/" href="/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Visão geral</a>
       <a data-r="/medicoes/" href="/medicoes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="16" x2="7" y2="11"/><line x1="12" y1="16" x2="12" y2="7"/><line x1="17" y1="16" x2="17" y2="4"/></svg></span> Medições</a>
@@ -40,10 +169,6 @@
       <div class="sep"></div>
       <a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4L10.5 13.5"/><path d="M20 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H10"/></svg></span> Ver o site público</a>
     </nav>
-      <div class="who">…</div>
-      <button id="btn-sair" type="button">Sair da conta</button>
-      <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>
-    </div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -64,7 +189,7 @@
       <div class="card"><div class="v" id="k-serv">–</div><div class="l">Servidores online</div><div class="d" id="k-serv-d">—</div></div>
       <div class="card"><div class="v" id="k-falha">–</div><div class="l">Taxa de falhas</div><div class="d" id="k-falha-d">—</div></div>
     </div>
-    <div class="grid two" style="margin-top:14px">
+    <div class="grid two">
       <div class="card">
         <h2>Medições por dia — últimos 30 dias</h2>
         <p class="hint">Quantidade de testes por dia (base: histórico público).</p>
@@ -77,7 +202,7 @@
         <div id="recentes"><p class="mut">Carregando…</p></div>
       </div>
     </div>
-    <div class="grid two" style="margin-top:14px">
+    <div class="grid two">
       <div class="card">
         <h2>Por operadora</h2>
         <p class="hint">Top operadoras por quantidade de testes (pesquisa privada).</p>
@@ -89,7 +214,7 @@
         <div id="por-nav"><p class="mut">Carregando…</p></div>
       </div>
     </div>
-    <p class="mut small" style="margin-top:14px">* “Usuários distintos” conta IPs diferentes na pesquisa privada; é uma aproximação, não identifica pessoas. Nenhum endereço IP ou coordenada é exibido neste painel.</p>
+    <p class="mut small foot">* “Usuários distintos” conta IPs diferentes na pesquisa privada; é uma aproximação, não identifica pessoas. Nenhum endereço IP ou coordenada é exibido neste painel.</p>
   </main>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
