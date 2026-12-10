@@ -117,11 +117,11 @@ input,select,textarea{font:inherit; color:var(--ink)}
 .nav{display:flex; flex-direction:column; gap:2px}
 .nav a{
   display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px;
-  color:var(--muted); font-size:13.5px; text-decoration:none;
+  color:var(--ink); font-weight:600; font-size:14px; text-decoration:none;
 }
 .nav a:hover{background:var(--panel); color:var(--ink); text-decoration:none}
-.nav a.on{background:var(--panel2); color:var(--ink); font-weight:600}
-.nav a .ic{width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; color:var(--muted)}
+.nav a.on{background:var(--panel2); color:var(--ink); font-weight:700; box-shadow:inset 3px 0 0 var(--acc)}
+.nav a .ic{width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; color:var(--ink)}
 .nav a:hover .ic,.nav a.on .ic{color:var(--ink)}
 .nav a .ic svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .nav .sep{height:1px; background:var(--line); margin:10px 4px}
