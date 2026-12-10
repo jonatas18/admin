@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: logs.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/logs/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-KUGnZlvcZzuyokI8yHn3/wZRICK50eIEoOnzAfNuvRs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-NdTuxA8deoT6Pm/4q4MIj3bwAGy2aOvnO6b1JLQVPgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Logs</h1><div class="sub">Acessos administrativos, tentativas de login e alterações.</div></div>
+      <div><h1>Logs</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Acessos administrativos, tentativas de login e alterações.</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -37,25 +37,29 @@
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
-  function carregar(){
-    $("erro").textContent="";
+  var ultLogs = null;
+  function renderizar(arr){
     var tb=$("tb-logs");
-    /* lê o nó de logs do admin, se existir; se não existir ou sem permissão, mostra vazio */
-    ADMIN.db().ref("admin/logs").orderByChild("at").limitToLast(100).once("value").then(function(snap){
-      var arr=[]; snap.forEach(function(ch){ var v=ch.val()||{}; v._key=ch.key; arr.push(v); });
-      arr.sort(function(a,b){ return (b.at||0)-(a.at||0); });
-      if(!arr.length){ tb.innerHTML='<tr><td colspan="3" class="mut">Nenhum evento registrado ainda. Os eventos passam a aparecer quando houver login, exportação ou alteração feita por aqui.</td></tr>'; return; }
-      var h="";
-      arr.forEach(function(e){
-        h+='<tr><td>'+ADMIN.fmtData(e.at)+'</td><td>'+ADMIN.esc(e.evento||"")+'</td><td>'+ADMIN.esc(e.detalhe||"")+'</td></tr>';
-      });
-      tb.innerHTML=h;
-    }).catch(function(){
-      tb.innerHTML='<tr><td colspan="3" class="mut">O registro de logs ainda não foi liberado nas regras do banco. Os eventos passam a aparecer após liberar o nó admin/logs.</td></tr>';
+    if(!arr.length){ tb.innerHTML='<tr><td colspan="3" class="mut">Nenhum evento registrado ainda. Os eventos passam a aparecer quando houver login, exportação ou alteração feita por aqui.</td></tr>'; return; }
+    var h="";
+    arr.forEach(function(e){
+      h+='<tr><td>'+ADMIN.fmtData(e.at)+'</td><td>'+ADMIN.esc(e.evento||"")+'</td><td>'+ADMIN.esc(e.detalhe||"")+'</td></tr>';
+    });
+    tb.innerHTML=h;
+  }
+  /* cada evento novo aparece na hora, sem recarregar */
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("admin/logs", 100, function(arr){
+      ultLogs = arr;
+      renderizar(arr);
     });
   }
+  function carregar(){
+    if(ultLogs) renderizar(ultLogs);
+  }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/logs/");
 })();
 </script>

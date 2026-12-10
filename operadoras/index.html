@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: operadoras.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/operadoras/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-MGnWAr2c8kh9lOHJoey1tOiLSA99BhP3Wdhj5+DJdD8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-4Ur/Hk6PkOz8sChq/3JduHnUAexGEVH7I9HbhRqWUy8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Operadoras</h1><div class="sub">Desempenho por operadora e identificação de aliases (nomes diferentes da mesma operadora).</div></div>
+      <div><h1>Operadoras</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Desempenho por operadora e identificação de aliases (nomes diferentes da mesma operadora).</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -43,9 +43,8 @@
 (function(){
   function $(id){return document.getElementById(id);}
   var ALIASES={"Sebratel":["Sebratel","Sebratel Telecom"],"Cloudflare London, LLC":["Cloudflare London, LLC"]};
-  function carregar(){
-    $("erro").textContent="";
-    ADMIN.lerNo("private/research", 1000).then(function(res){
+  var ultRes = null;
+  function renderizar(res){
       var m={};
       res.forEach(function(r){
         var op=(r.isp||"").trim()||"Não identificado";
@@ -69,10 +68,20 @@
       var ah='<table><thead><tr><th>Operadora</th><th>Aliases agrupados</th></tr></thead><tbody>';
       Object.keys(ALIASES).forEach(function(k){ ah+='<tr><td>'+ADMIN.esc(k)+'</td><td>'+ADMIN.esc(ALIASES[k].join(", "))+'</td></tr>'; });
       $("aliases").innerHTML=ah+'</tbody></table>';
-    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+    }
+  /* cada teste novo atualiza na hora, sem recarregar */
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("private/research", 1000, function(res){
+      ultRes = res;
+      renderizar(res);
+    });
+  }
+  function carregar(){
+    if(ultRes) renderizar(ultRes);
   }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/operadoras/");
 })();
 </script>

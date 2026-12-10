@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: localizações.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/localizacoes/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-mduIVfEJrWfol5M4IjMtUXvDTOx0k0c1xvfwY2P3ku4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-Mh5xCEBdpFVnNqyZVj4hKQBuwqPgbDDQQl0ZmHHq0T0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Localizações</h1><div class="sub">Distribuição geográfica agregada. Nunca são exibidos endereço, coordenadas precisas ou IP.</div></div>
+      <div><h1>Localizações</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Distribuição geográfica agregada. Nunca são exibidos endereço, coordenadas precisas ou IP.</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -48,9 +48,8 @@
     });
     el.innerHTML=h+'</tbody></table>';
   }
-  function carregar(){
-    $("erro").textContent="";
-    ADMIN.lerNo("private/research", 1000).then(function(res){
+  var ultRes = null;
+  function renderizar(res){
       var porUF={}, porMun={}, porReg={};
       res.forEach(function(r){
         var reg=(r.region||"").trim();
@@ -62,10 +61,20 @@
       tabela($("por-uf"), porUF, "UF", 1);
       tabela($("por-mun"), porMun, "Município", 1);
       tabela($("por-reg"), porReg, "Região", 1);
-    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+    }
+  /* cada teste novo atualiza na hora, sem recarregar */
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("private/research", 1000, function(res){
+      ultRes = res;
+      renderizar(res);
+    });
+  }
+  function carregar(){
+    if(ultRes) renderizar(ultRes);
   }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/localizacoes/");
 })();
 </script>

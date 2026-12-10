@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: dispositivos.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/dispositivos/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-kZZurf3sIudapE4wy7np5gSr17f9PhyuRdXoV5pbMQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-RzP7IY7ekgjU0rkJwc+i3N7f5rpBXb7hdcFIHOyp2eY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Dispositivos</h1><div class="sub">Desktop, notebook, smartphone e tablet, e sistemas operacionais.</div></div>
+      <div><h1>Dispositivos</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Desktop, notebook, smartphone e tablet, e sistemas operacionais.</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -62,9 +62,8 @@
     if(dev.indexOf("windows")!==-1||dev.indexOf("mac")!==-1||dev.indexOf("linux")!==-1) return "Desktop / Notebook";
     return "Não identificado";
   }
-  function carregar(){
-    $("erro").textContent="";
-    ADMIN.lerNo("private/research", 1000).then(function(res){
+  var ultRes = null;
+  function renderizar(res){
       var porForma={}, porOS={};
       res.forEach(function(r){
         var f=formaDe(r.dev), o=osDe(r.dev);
@@ -72,10 +71,20 @@
       });
       tabela($("por-dev"), porForma, "Dispositivo");
       tabela($("por-os"), porOS, "Sistema operacional");
-    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+    }
+  /* cada teste novo atualiza na hora, sem recarregar */
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("private/research", 1000, function(res){
+      ultRes = res;
+      renderizar(res);
+    });
+  }
+  function carregar(){
+    if(ultRes) renderizar(ultRes);
   }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/dispositivos/");
 })();
 </script>

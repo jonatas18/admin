@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: servidores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/servidores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-F+FSvGwTC5Hd0AP2FHJ9+HsTNV11Ek2TiEZ8pg+x2cU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-eR5lKeC824SnJHw8KqBAf5483WFBHtZ8hA9sGjAKieM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Servidores</h1><div class="sub">Status, latência e disponibilidade dos servidores usados pelo teste de velocidade.</div></div>
+      <div><h1>Servidores</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Status, latência e disponibilidade dos servidores usados pelo teste de velocidade.</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -42,9 +42,8 @@
     {nome:"Cloudflare", tipo:"Download / Upload", url:"https://speed.cloudflare.com/__down?bytes=0"},
     {nome:"M-Lab NDT7", tipo:"Download / Upload", url:"https://ndt7.measurementlab.net/"}
   ];
-  function carregar(){
-    $("erro").textContent="";
-    ADMIN.lerNo("public/history", 1000).then(function(hist){
+  var ultHist = null;
+  function renderizar(hist){
       var porSrv={};
       hist.forEach(function(t){ var s=(t.srv||"").trim()||"Não identificado"; porSrv[s]=(porSrv[s]||0)+1; });
       var linhas=ALVOS.map(function(a){
@@ -72,10 +71,20 @@
           }
         });
       });
-    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+    }
+  /* cada teste novo atualiza na hora, sem recarregar */
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("public/history", 1000, function(hist){
+      ultHist = hist;
+      renderizar(hist);
+    });
+  }
+  function carregar(){
+    if(ultHist) renderizar(ultHist);
   }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/servidores/");
 })();
 </script>
