@@ -7,19 +7,28 @@
 <meta name="description" content="Painel administrativo: visão geral das medições.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-izCueRFqmN33+MAWRhEqUB2bXV8yOI9iKJPCuNuQuWU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css?v=10">
 </head>
 <body>
+
 <header class="appbar" id="appbar"></header>
+
 <div class="shell">
   <aside class="sidebar" id="sidebar"></aside>
+
   <main class="main">
     <div class="topbar">
-      <div><h1>Visão geral</h1><div class="sub">Dados reais da plataforma, lidos do Firebase.</div></div>
+      <div>
+        <h1>Visão geral</h1>
+        <div class="sub">Dados reais da plataforma, lidos do Firebase.</div>
+      </div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
+
     <p class="err" id="erro"></p>
+
+    <!-- Indicadores -->
     <div class="grid kpi" id="kpis">
       <div class="card"><div class="v" id="k-total">–</div><div class="l">Total de medições</div><div class="d" id="k-total-d">—</div></div>
       <div class="card"><div class="v" id="k-hoje">–</div><div class="l">Medições hoje</div><div class="d" id="k-hoje-d">—</div></div>
@@ -33,6 +42,8 @@
       <div class="card"><div class="v" id="k-serv">–</div><div class="l">Servidores online</div><div class="d" id="k-serv-d">—</div></div>
       <div class="card"><div class="v" id="k-falha">–</div><div class="l">Taxa de falhas</div><div class="d" id="k-falha-d">—</div></div>
     </div>
+
+    <!-- Gráfico e atividade recente -->
     <div class="grid two">
       <div class="card">
         <h2>Medições por dia — últimos 30 dias</h2>
@@ -43,154 +54,34 @@
       <div class="card">
         <h2>Atividade recente</h2>
         <p class="hint">Últimas medições registradas.</p>
-        <div id="recentes"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="recentes"><p class="mut">Carregando…</p></div>
       </div>
     </div>
+
+    <!-- Rankings -->
     <div class="grid two">
       <div class="card">
         <h2>Por operadora</h2>
         <p class="hint">Top operadoras por quantidade de testes (pesquisa privada).</p>
-        <div id="por-op"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="por-op"><p class="mut">Carregando…</p></div>
       </div>
       <div class="card">
         <h2>Por navegador</h2>
         <p class="hint">Top navegadores por quantidade de testes (pesquisa privada).</p>
-        <div id="por-nav"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="por-nav"><p class="mut">Carregando…</p></div>
       </div>
     </div>
+
     <p class="mut small foot">* “Usuários distintos” conta IPs diferentes na pesquisa privada; é uma aproximação, não identifica pessoas. Nenhum endereço IP ou coordenada é exibido neste painel.</p>
   </main>
 </div>
+
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=3"></script>
-<script>
-(function(){
-  function $(id){return document.getElementById(id);}
-  var AGORA = Date.now();
-  var DIA = 24*60*60*1000;
-  function media(arr){ if(!arr.length) return null; var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; }
-  function desenharGrafico(dias){
-    var cv=$("graf-dia"), ctx=cv.getContext("2d");
-    var W=cv.width, H=cv.height, pad=28;
-    ctx.clearRect(0,0,W,H);
-    var max=0; dias.forEach(function(d){ if(d.n>max) max=d.n; });
-    if(max===0) max=1;
-    ctx.strokeStyle="#1f2d3d"; ctx.fillStyle="#7d91a6"; ctx.font="11px sans-serif";
-    ctx.beginPath(); ctx.moveTo(pad,8); ctx.lineTo(pad,H-22); ctx.lineTo(W-8,H-22); ctx.stroke();
-    var bw=(W-pad-16)/dias.length;
-    dias.forEach(function(d,i){
-      var h=(d.n/max)*(H-40);
-      var x=pad+4+i*bw, y=H-22-h;
-      ctx.fillStyle="#38bdf8";
-      ctx.fillRect(x,y,Math.max(2,bw-6),h);
-      if(i%5===0||i===dias.length-1){ ctx.fillStyle="#7d91a6"; ctx.fillText(d.rot, x, H-8); }
-    });
-    ctx.fillStyle="#7d91a6"; ctx.fillText("máx/dia: "+max, pad, 16);
-  }
-  function topLista(el, mapa, rotulo){
-    var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
-    arr.sort(function(a,b){ return b[1]-a[1]; });
-    arr=arr.slice(0,8);
-    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados.</p>'; return; }
-    var tot=0; arr.forEach(function(x){ tot+=x[1]; });
-    var html='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:45%">%</th></tr></thead><tbody>';
-    arr.forEach(function(x){
-      var pc=tot? Math.round(x[1]/tot*100):0;
-      html+='<tr><td>'+ADMIN.esc(x[0]||"Não identificado")+'</td><td class="num">'+ADMIN.fmtInt(x[1])+'</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
-    });
-    html+='</tbody></table>';
-    el.innerHTML=html;
-  }
-  function carregar(){
-    $("erro").textContent="";
-    var pHist=ADMIN.lerNo("public/history", 500);
-    var pRes=ADMIN.lerNo("private/research", 500);
-    Promise.all([pHist, pRes]).then(function(res){
-      var hist=res[0], research=res[1];
-      var total=hist.length;
-      var hoje=0, d7=0, d30=0, downs=[], ups=[], pings=[], jits=[], falhas=0;
-      var inicioHoje=new Date(); inicioHoje.setHours(0,0,0,0);
-      hist.forEach(function(t){
-        var at=t.at||0;
-        if(at>=inicioHoje.getTime()) hoje++;
-        if(at>=AGORA-7*DIA) d7++;
-        if(at>=AGORA-30*DIA) d30++;
-        if(typeof t.d==="number") downs.push(t.d);
-        if(typeof t.u==="number") ups.push(t.u);
-        if(typeof t.p==="number") pings.push(t.p);
-        if(typeof t.jit==="number") jits.push(t.jit);
-        if(!(typeof t.d==="number" && t.d>0) || !(typeof t.u==="number" && t.u>=0)) falhas++;
-      });
-      $("k-total").textContent=ADMIN.fmtInt(total);
-      $("k-total-d").textContent = hist.length? ("Último: "+ADMIN.fmtData(hist[0].at)) : "—";
-      $("k-hoje").textContent=ADMIN.fmtInt(hoje);
-      $("k-7d").textContent=ADMIN.fmtInt(d7);
-      $("k-30d").textContent=ADMIN.fmtInt(d30);
-      var md=media(downs), mu=media(ups), mp=media(pings), mj=media(jits);
-      $("k-down").textContent = md==null? "–" : ADMIN.fmt1(md);
-      $("k-up").textContent = mu==null? "–" : ADMIN.fmt1(mu);
-      $("k-ping").textContent = mp==null? "–" : ADMIN.fmt1(mp);
-      $("k-jitter").textContent = mj==null? "–" : ADMIN.fmt1(mj);
-      var ips={}; research.forEach(function(r){ if(r.ip) ips[r.ip]=1; });
-      $("k-usuarios").textContent=ADMIN.fmtInt(Object.keys(ips).length);
-      var taxa = total? (falhas/total*100) : 0;
-      $("k-falha").textContent = ADMIN.fmt1(taxa)+"%";
-      $("k-falha-d").textContent = ADMIN.fmtInt(falhas)+" registros com problema em "+ADMIN.fmtInt(total);
-      /* gráfico por dia (30 dias) */
-      var dias=[];
-      for(var i=29;i>=0;i--){
-        var d=new Date(AGORA-i*DIA);
-        var ini=new Date(d); ini.setHours(0,0,0,0);
-        var fim=ini.getTime()+DIA;
-        var n=0; hist.forEach(function(t){ if(t.at>=ini.getTime() && t.at<fim) n++; });
-        dias.push({rot:(d.getDate()+"/"+(d.getMonth()+1)), n:n});
-      }
-      desenharGrafico(dias);
-      $("graf-dia-leg").textContent="Total nos últimos 30 dias: "+ADMIN.fmtInt(d30)+" medições.";
-      /* recentes */
-      var rec=hist.slice(0,8);
-      if(!rec.length){ $("recentes").innerHTML='<p class="mut">Sem medições.</p>'; }
-      else{
-        var h='<table><thead><tr><th>Data</th><th class="num">Down</th><th class="num">Up</th><th class="num">Ping</th><th>Servidor</th></tr></thead><tbody>';
-        rec.forEach(function(t){
-          h+='<tr><td>'+ADMIN.fmtData(t.at)+'</td><td class="num">'+(typeof t.d==="number"?ADMIN.fmt1(t.d):"–")+'</td><td class="num">'+(typeof t.u==="number"?ADMIN.fmt1(t.u):"–")+'</td><td class="num">'+(typeof t.p==="number"?ADMIN.fmt1(t.p):"–")+'</td><td>'+ADMIN.esc(t.srv||"")+'</td></tr>';
-        });
-        $("recentes").innerHTML=h+'</tbody></table>';
-      }
-      /* por operadora e navegador (pesquisa privada) */
-      var porOp={}, porNav={};
-      research.forEach(function(r){
-        var op=(r.isp||"").trim()||"Não identificado";
-        var nv=(r.brw||"").trim()||"Não identificado";
-        porOp[op]=(porOp[op]||0)+1; porNav[nv]=(porNav[nv]||0)+1;
-      });
-      topLista($("por-op"), porOp, "Operadora");
-      topLista($("por-nav"), porNav, "Navegador");
-      /* servidores online (probe) */
-      var alvos=[
-        {nome:"Cloudflare", url:"https://speed.cloudflare.com/__down?bytes=0"},
-        {nome:"M-Lab", url:"https://ndt7.measurementlab.net/"}
-      ];
-      var online=0, feito=0;
-      alvos.forEach(function(a){
-        fetch(a.url,{method:"GET",mode:"no-cors",cache:"no-store"}).then(function(){ online++; }).catch(function(){}).finally(function(){
-          feito++;
-          if(feito===alvos.length){
-            $("k-serv").textContent=online+"/"+alvos.length;
-            $("k-serv-d").textContent = online===alvos.length? "Todos online" : (alvos.length-online)+" offline";
-          }
-        });
-      });
-    }).catch(function(err){
-      $("erro").textContent="Não consegui carregar os dados. Verifique a conexão e recarregue a página.";
-    });
-  }
-  $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
-  ADMIN.guard("/");
-})();
-</script>
+<!-- Admin compartilhado + script desta página -->
+<script src="/admin.js?v=8"></script>
+<script src="/paginas/visao-geral.js?v=2"></script>
 </body>
 </html>
