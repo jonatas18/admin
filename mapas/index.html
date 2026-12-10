@@ -7,8 +7,8 @@
 <meta name="description" content="Painel administrativo: mapa e detalhes dos testes de velocidade.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mapas/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-5f/yGUXgZ8E8iZOH1rIVvCbn15i4PQd083CZMw++y/M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-7Kox3QjhI+TVxtwS0l2Nuktxq+G1+mzAZxWFRoUJK8M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css?v=12">
 <style>
 :root{color-scheme:dark;--bg:#080d14;--panel:#0f1722;--panel2:#131e2b;--line:#1f2d3d;--ink:#e6edf5;--muted:#7d91a6;--dl:#38bdf8;--ul:#f59e0b;--png:#a78bfa;--ok:#34d399;--edge:#1c2a3a;--edge2:#142030}
 *{box-sizing:border-box}
@@ -193,7 +193,7 @@ html{scrollbar-width:thin;scrollbar-color:#1f2d3d #0f1722}
         <div class="stat"><span>Países</span><b id="statcountries">–</b></div>
         <div class="stat"><span>Regiões</span><b id="statregions">–</b></div>
       </div>
-      <div id="map"><div class="mc"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Enquadrar todos os testes">⤢</button></div><div class="pop" id="pop" hidden></div></div>
+      <div id="map"><div class="sk sk-map" id="map-sk"></div><div class="mc"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Enquadrar todos os testes">⤢</button></div><div class="pop" id="pop" hidden></div></div>
       <p class="note" style="margin-top:10px">Arraste para mover, use + / − (ou a roda e a pinça) para o zoom e toque em um marcador para ver as médias da região. O número no marcador é a quantidade de testes.</p>
     </section>
     <section class="panel">
@@ -443,6 +443,7 @@ function renderRegions(){
   var t=groups.length?groups.length+" regiões":"";
   if($("rcount"))$("rcount").textContent=t;
   if($("statregions"))$("statregions").textContent=t||"–";
+  if(researchState==="loading"){var sk="";for(var i=0;i<4;i++)sk+='<li style="display:block"><span class="sk" style="height:13px"></span></li>';el.innerHTML=sk;return;}
   if(!groups.length){el.innerHTML='<li class="empty" style="display:block">Sem dados ainda.</li>';return;}
   el.innerHTML='<li class="h"><span>Região</span><span>Testes</span><span>Download</span><span>Upload</span><span>Ping</span></li>'+groups.map(function(g,gi){
     return '<li data-g="'+gi+'" tabindex="0" role="button" aria-label="Ver '+esc(g.name)+' no mapa"><span>'+gname(g)+'</span><span data-label="Testes">'+g.n+'</span><span data-label="Download" style="color:var(--dl)">'+fmt(g.d)+' Mbps</span><span data-label="Upload" style="color:var(--ul)">'+fmt(g.u)+' Mbps</span><span data-label="Ping">'+fmtMs(g.p)+' ms</span></li>';
@@ -488,6 +489,7 @@ function initMap(){
   UF.forEach(function(c){var t=el("text",{"class":"uf",x:(c[1]+180).toFixed(1),y:(85-c[2]).toFixed(1),"data-k":c[3]},lb);t.textContent=c[0];});
   gMk=el("g",{},svg);
   mapEl.insertBefore(svg,mapEl.firstChild);
+  var msk=$("map-sk");if(msk)msk.remove();   /* tira o skeleton do mapa quando o SVG real entra */
   var ptrs={},pd=0;
   var dist=function(){var a=Object.keys(ptrs).map(function(k){return ptrs[k];});return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
   mapEl.addEventListener("pointerdown",function(e){
@@ -557,7 +559,7 @@ function renderResearch(){
   }
   var st=$("stattotal");if(st)st.textContent=tests.length?tests.length+" testes":"";
   if(!tests.length){
-    if(researchState==="loading"){el.innerHTML='<li class="empty" style="display:block">Carregando testes…</li>';}
+    if(researchState==="loading"){var sk="";for(var i=0;i<6;i++)sk+='<li style="display:block"><span class="sk" style="height:13px"></span></li>';el.innerHTML=sk;}
     else if(researchState==="erro"){el.innerHTML='<li class="empty" style="display:block">Não consegui carregar. <button id="rretry" type="button">Tentar novamente</button></li>';var b=$("rretry");if(b)b.onclick=function(){loadResearch();};}
     else{el.innerHTML='<li class="empty" style="display:block">Nenhum teste registrado ainda. Faça um teste na página de velocidade e volte aqui.</li>';}
     renderMap();

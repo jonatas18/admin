@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/localizacoes/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-Mh5xCEBdpFVnNqyZVj4hKQBuwqPgbDDQQl0ZmHHq0T0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
 <header class="appbar" id="appbar"></header>
@@ -21,10 +21,22 @@
     </div>
     <p class="err" id="erro"></p>
     <div class="grid two">
-      <div class="card"><h2>Por estado (UF)</h2><p class="hint">Quantidade de testes por estado, quando a UF foi identificada.</p><div id="por-uf"><p class="mut">Carregando…</p></div></div>
-      <div class="card"><h2>Por município</h2><p class="hint">Municípios com ao menos 1 teste. Só são exibidos municípios com volume suficiente.</p><div id="por-mun"><p class="mut">Carregando…</p></div></div>
+      <div class="card"><h2>Por estado (UF)</h2><p class="hint">Quantidade de testes por estado, quando a UF foi identificada.</p><div id="por-uf"><div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div></div></div>
+      <div class="card"><h2>Por município</h2><p class="hint">Municípios com ao menos 1 teste. Só são exibidos municípios com volume suficiente.</p><div id="por-mun"><div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div></div></div>
     </div>
-    <div class="card" style="margin-top:14px"><h2>Por região</h2><p class="hint">Quantidade de testes por região do país (derivado da UF).</p><div id="por-reg"><p class="mut">Carregando…</p></div></div>
+    <div class="card" style="margin-top:14px"><h2>Por região</h2><p class="hint">Quantidade de testes por região do país (derivado da UF).</p><div id="por-reg"><div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div></div></div>
   </main>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

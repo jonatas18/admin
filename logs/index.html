@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/logs/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-NdTuxA8deoT6Pm/4q4MIj3bwAGy2aOvnO6b1JLQVPgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
 <header class="appbar" id="appbar"></header>
@@ -25,7 +25,12 @@
       <p class="hint">Os eventos abaixo são registrados neste painel (login, exportações e alterações). Tentativas de login com falha e erros do Firebase aparecem no Firebase Console.</p>
       <div style="overflow-x:auto"><table>
         <thead><tr><th>Data</th><th>Evento</th><th>Detalhe</th></tr></thead>
-        <tbody id="tb-logs"><tr><td colspan="3" class="mut">Carregando…</td></tr></tbody>
+        <tbody id="tb-logs">
+          <tr><td colspan="3"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="3"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="3"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="3"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
       </table></div>
     </div>
   </main>

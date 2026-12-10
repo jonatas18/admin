@@ -120,6 +120,7 @@
   /* o canvas acompanha a largura real do card (e a densidade de pixels da tela) */
   function desenharGrafico(dias){
     ultimoGrafico = dias;
+    var sk = $("graf-sk"); if(sk) sk.remove();   /* tira o skeleton do gráfico */
     var cv = $("graf-dia"), ctx = cv.getContext("2d");
     var W = cv.clientWidth || 640, H = 220, pad = 28;
     var dpr = window.devicePixelRatio || 1;

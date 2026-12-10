@@ -10,6 +10,7 @@
    5. Componentes (card, grid, tabela, badge, botão, filtros, barra, gráfico)
    6. Utilitários de texto
    7. Responsivo
+   8. Skeleton de carregamento
    ========================================================================== */
 
 
@@ -283,3 +284,20 @@ canvas.chart{width:100%; height:220px; display:block}
 @media (prefers-reduced-motion:reduce){
   .sidebar,.sidebar .brand,.nav > *,.scrim{transition:none !important}
 }
+
+
+/* 8. Skeleton de carregamento ----------------------------------------------
+   Placeholder enquanto os dados chegam; some quando o conteúdo real renderiza
+   (o JS substitui o HTML do contêiner). Mesmo modelo da /estatisticas/ do
+   site público, adaptado ao tema escuro do Admin. */
+.sk{display:block;border-radius:6px;background:linear-gradient(100deg,#1a2635 40%,#24344a 50%,#1a2635 60%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-v{height:26px;width:64px}        /* valor de KPI */
+.sk-d{height:12px;width:96px}        /* linha de detalhe do KPI */
+.sk-tb{height:13px}                  /* linha de tabela */
+.sk-chart{position:absolute;inset:0;border-radius:8px} /* cobre a área do gráfico */
+.sk-map{position:absolute;inset:0;border-radius:12px}  /* cobre a área do mapa */
+/* linha que imita uma linha de tabela/distribuição (nome + valor + barra) */
+.sk-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.sk-row:last-child{border-bottom:0}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}

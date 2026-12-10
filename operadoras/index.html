@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/operadoras/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-4Ur/Hk6PkOz8sChq/3JduHnUAexGEVH7I9HbhRqWUy8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
 <header class="appbar" id="appbar"></header>
@@ -25,13 +25,23 @@
       <p class="hint">Média de download, upload e latência por operadora.</p>
       <div style="overflow-x:auto"><table>
         <thead><tr><th>Operadora</th><th class="num">Testes</th><th class="num">Download médio</th><th class="num">Upload médio</th><th class="num">Latência média</th></tr></thead>
-        <tbody id="tb-op"><tr><td colspan="5" class="mut">Carregando…</td></tr></tbody>
+        <tbody id="tb-op">
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
       </table></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Aliases conhecidos</h2>
       <p class="hint">Nomes diferentes que se referem à mesma operadora e são agrupados na exibição pública. O cadastro de novos aliases fica nas Configurações (regras do banco).</p>
-      <div id="aliases"><p class="mut">Carregando…</p></div>
+      <div id="aliases">
+        <div class="sk-row"><span class="sk" style="height:13px;width:24%"></span><span class="sk" style="height:13px;width:52%"></span></div>
+        <div class="sk-row"><span class="sk" style="height:13px;width:20%"></span><span class="sk" style="height:13px;width:44%"></span></div>
+        <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36%"></span></div>
+      </div>
     </div>
   </main>
 </div>

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
 
@@ -30,17 +30,17 @@
 
     <!-- Indicadores -->
     <div class="grid kpi" id="kpis">
-      <div class="card"><div class="v" id="k-total">–</div><div class="l">Total de medições</div><div class="d" id="k-total-d">—</div></div>
-      <div class="card"><div class="v" id="k-hoje">–</div><div class="l">Medições hoje</div><div class="d" id="k-hoje-d">—</div></div>
-      <div class="card"><div class="v" id="k-7d">–</div><div class="l">Últimos 7 dias</div><div class="d" id="k-7d-d">—</div></div>
-      <div class="card"><div class="v" id="k-30d">–</div><div class="l">Últimos 30 dias</div><div class="d" id="k-30d-d">—</div></div>
-      <div class="card"><div class="v" id="k-usuarios">–</div><div class="l">Usuários distintos*</div><div class="d">IPs distintos na pesquisa privada</div></div>
-      <div class="card"><div class="v" id="k-down">–</div><div class="l">Download médio</div><div class="d">Mbps</div></div>
-      <div class="card"><div class="v" id="k-up">–</div><div class="l">Upload médio</div><div class="d">Mbps</div></div>
-      <div class="card"><div class="v" id="k-ping">–</div><div class="l">Latência média</div><div class="d">ms</div></div>
-      <div class="card"><div class="v" id="k-jitter">–</div><div class="l">Jitter médio</div><div class="d">ms</div></div>
-      <div class="card"><div class="v" id="k-serv">–</div><div class="l">Servidores online</div><div class="d" id="k-serv-d">—</div></div>
-      <div class="card"><div class="v" id="k-falha">–</div><div class="l">Taxa de falhas</div><div class="d" id="k-falha-d">—</div></div>
+      <div class="card"><div class="v" id="k-total"><span class="sk sk-v"></span></div><div class="l">Total de medições</div><div class="d" id="k-total-d"><span class="sk sk-d"></span></div></div>
+      <div class="card"><div class="v" id="k-hoje"><span class="sk sk-v"></span></div><div class="l">Medições hoje</div><div class="d" id="k-hoje-d"><span class="sk sk-d"></span></div></div>
+      <div class="card"><div class="v" id="k-7d"><span class="sk sk-v"></span></div><div class="l">Últimos 7 dias</div><div class="d" id="k-7d-d"><span class="sk sk-d"></span></div></div>
+      <div class="card"><div class="v" id="k-30d"><span class="sk sk-v"></span></div><div class="l">Últimos 30 dias</div><div class="d" id="k-30d-d"><span class="sk sk-d"></span></div></div>
+      <div class="card"><div class="v" id="k-usuarios"><span class="sk sk-v"></span></div><div class="l">Usuários distintos*</div><div class="d">IPs distintos na pesquisa privada</div></div>
+      <div class="card"><div class="v" id="k-down"><span class="sk sk-v"></span></div><div class="l">Download médio</div><div class="d">Mbps</div></div>
+      <div class="card"><div class="v" id="k-up"><span class="sk sk-v"></span></div><div class="l">Upload médio</div><div class="d">Mbps</div></div>
+      <div class="card"><div class="v" id="k-ping"><span class="sk sk-v"></span></div><div class="l">Latência média</div><div class="d">ms</div></div>
+      <div class="card"><div class="v" id="k-jitter"><span class="sk sk-v"></span></div><div class="l">Jitter médio</div><div class="d">ms</div></div>
+      <div class="card"><div class="v" id="k-serv"><span class="sk sk-v"></span></div><div class="l">Servidores online</div><div class="d" id="k-serv-d"><span class="sk sk-d"></span></div></div>
+      <div class="card"><div class="v" id="k-falha"><span class="sk sk-v"></span></div><div class="l">Taxa de falhas</div><div class="d" id="k-falha-d"><span class="sk sk-d"></span></div></div>
     </div>
 
     <!-- Gráfico e atividade recente -->
@@ -48,13 +48,19 @@
       <div class="card">
         <h2>Medições por dia — últimos 30 dias</h2>
         <p class="hint">Quantidade de testes por dia (base: histórico público).</p>
-        <canvas class="chart" id="graf-dia" width="640" height="220"></canvas>
-        <p class="mut small" id="graf-dia-leg">Carregando…</p>
+        <div style="position:relative"><div class="sk sk-chart" id="graf-sk"></div><canvas class="chart" id="graf-dia" width="640" height="220"></canvas></div>
+        <p class="mut small" id="graf-dia-leg"><span class="sk" style="height:12px;width:220px"></span></p>
       </div>
       <div class="card">
         <h2>Atividade recente</h2>
         <p class="hint">Últimas medições registradas.</p>
-        <div class="table-wrap" id="recentes"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="recentes">
+          <div class="sk-row"><span class="sk" style="height:13px;width:22%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:20%"></span><span class="sk" style="height:13px;width:11%"></span><span class="sk" style="height:13px;width:13%"></span><span class="sk" style="height:13px;width:11%"></span><span class="sk" style="height:13px;width:16%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:23%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:11%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:19%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:21%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:11%"></span><span class="sk" style="height:13px;width:17%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:22%"></span><span class="sk" style="height:13px;width:11%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:12%"></span><span class="sk" style="height:13px;width:18%"></span></div>
+        </div>
       </div>
     </div>
 
@@ -63,12 +69,24 @@
       <div class="card">
         <h2>Por operadora</h2>
         <p class="hint">Top operadoras por quantidade de testes (pesquisa privada).</p>
-        <div class="table-wrap" id="por-op"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="por-op">
+          <div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div>
+        </div>
       </div>
       <div class="card">
         <h2>Por navegador</h2>
         <p class="hint">Top navegadores por quantidade de testes (pesquisa privada).</p>
-        <div class="table-wrap" id="por-nav"><p class="mut">Carregando…</p></div>
+        <div class="table-wrap" id="por-nav">
+          <div class="sk-row"><span class="sk" style="height:13px;width:36%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:40%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:33%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
+          <div class="sk-row"><span class="sk" style="height:13px;width:27%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div>
+        </div>
       </div>
     </div>
 
@@ -82,6 +100,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <!-- Admin compartilhado + script desta página -->
 <script src="/admin.js?v=9"></script>
-<script src="/paginas/visao-geral.js?v=3"></script>
+<script src="/paginas/visao-geral.js?v=4"></script>
 </body>
 </html>

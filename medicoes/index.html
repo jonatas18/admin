@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/medicoes/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-38AhMy6MrIsl8zlI3Hxs4E3gWpeMT0hMX1RyeaCSt7g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="stylesheet" href="/admin.css?v=11">
+<link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
 <header class="appbar" id="appbar"></header>
@@ -34,11 +34,20 @@
         <div><button class="btn pri" id="btn-filtrar" type="button">Filtrar</button></div>
         <div><button class="btn" id="btn-limpar" type="button">Limpar</button></div>
       </div>
-      <p class="mut small" id="resumo">Carregando…</p>
+      <p class="mut small" id="resumo"><span class="sk" style="height:12px;width:260px"></span></p>
       <div style="overflow-x:auto">
       <table>
         <thead><tr><th>ID</th><th>Data</th><th class="num">Down</th><th class="num">Up</th><th class="num">Ping</th><th class="num">Jitter</th><th>Servidor</th><th>Operadora</th><th>Navegador</th><th>Dispositivo</th><th>UF</th><th>Status</th><th></th></tr></thead>
-        <tbody id="tb"></tbody>
+        <tbody id="tb">
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="13"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
       </table>
       </div>
       <p class="mut small" id="paginacao"></p>
