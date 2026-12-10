@@ -194,33 +194,45 @@
   }
 
 
-  /* 4. Carregamento ------------------------------------------------------ */
-  function carregar(){
+  /* 4. Carregamento em tempo real --------------------------------------- */
+  var ultHist = null, ultRes = null;
+
+  /* desenha tudo com os dados mais recentes já recebidos */
+  function renderizar(){
+    if(!ultHist || !ultRes) return;
     var A = window.ADMIN;
-    var agora = Date.now();   /* recalculado a cada "Atualizar" */
+    var agora = Date.now();
+    var resumo = resumir(ultHist, agora);
+    mostrarKpis(resumo, ultHist);
+    texto("k-usuarios", A.fmtInt(ipsDistintos(ultRes)));
+
+    desenharGrafico(medicoesPorDia(ultHist, agora));
+    texto("graf-dia-leg", "Total nos últimos 30 dias: " + A.fmtInt(resumo.d30) + " medições.");
+
+    mostrarRecentes(ultHist);
+    mostrarTop($("por-op"),  contarPor(ultRes, "isp"), "Operadora");
+    mostrarTop($("por-nav"), contarPor(ultRes, "brw"), "Navegador");
+  }
+
+  /* ouve os dois nós: cada teste novo redesenha a página na hora, sem recarregar */
+  function iniciarTempoReal(){
+    var A = window.ADMIN;
     texto("erro", "");
-
-    Promise.all([
-      A.lerNo("public/history", LIMITE_LEITURA),
-      A.lerNo("private/research", LIMITE_LEITURA)
-    ]).then(function(res){
-      var hist = res[0], research = res[1];
-
-      var resumo = resumir(hist, agora);
-      mostrarKpis(resumo, hist);
-      texto("k-usuarios", A.fmtInt(ipsDistintos(research)));
-
-      desenharGrafico(medicoesPorDia(hist, agora));
-      texto("graf-dia-leg", "Total nos últimos 30 dias: " + A.fmtInt(resumo.d30) + " medições.");
-
-      mostrarRecentes(hist);
-      mostrarTop($("por-op"),  contarPor(research, "isp"), "Operadora");
-      mostrarTop($("por-nav"), contarPor(research, "brw"), "Navegador");
-
-      verificarServidores();
-    }).catch(function(){
-      texto("erro", "Não consegui carregar os dados. Verifique a conexão e recarregue a página.");
+    A.ouvirNo("public/history", LIMITE_LEITURA, function(hist){
+      ultHist = hist;
+      renderizar();
     });
+    A.ouvirNo("private/research", LIMITE_LEITURA, function(research){
+      ultRes = research;
+      renderizar();
+    });
+    verificarServidores();
+  }
+
+  /* "Atualizar" redesenha com o que já chegou e testa os servidores de novo */
+  function carregar(){
+    renderizar();
+    verificarServidores();
   }
 
   var tResize;
@@ -230,6 +242,6 @@
   });
 
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth = carregar;
+  window.onAdminAuth = iniciarTempoReal;
   ADMIN.guard("/");
 })();

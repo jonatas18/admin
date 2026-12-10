@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: listagem de medições.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/medicoes/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-eDWSVF/yUCdJ1s+HJChCTC4UNu+UE8/Yoz3fgKrq5As='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-38AhMy6MrIsl8zlI3Hxs4E3gWpeMT0hMX1RyeaCSt7g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=10">
 </head>
 <body>
@@ -199,15 +199,19 @@
   $("f-id").addEventListener("input", function(){ aplicarFiltros(); });
   window.onAdminAuth=function(){
     $("erro").textContent="";
-    Promise.all([ADMIN.lerNo("public/history", 1000), ADMIN.lerNo("private/research", 1000)]).then(function(res){
-      TODOS=res[0];
-      res[1].forEach(function(r){
+    var hist=null, res=null;
+    /* cada teste novo atualiza a lista na hora, sem recarregar */
+    function atualizar(){
+      if(!hist || !res) return;
+      TODOS=hist;
+      RES_MAP={};
+      res.forEach(function(r){
         /* casa a pesquisa com o histórico pela chave (mesmo id de teste quando houver) ou pela data aproximada */
         RES_MAP[r._key]=r;
       });
       /* tenta casar por timestamp quando a chave difere: usa o registro de pesquisa com 'at' mais próximo */
       var porAt={};
-      res[1].forEach(function(r){ porAt[r.at]=r; });
+      res.forEach(function(r){ porAt[r.at]=r; });
       TODOS.forEach(function(t){
         if(!RES_MAP[t._key] && porAt[t.at]) RES_MAP[t._key]=porAt[t.at];
       });
@@ -224,9 +228,9 @@
       preencherSelect("f-dev", Object.keys(devs));
       preencherSelect("f-loc", Object.keys(ufs));
       aplicarFiltros();
-    }).catch(function(){
-      $("erro").textContent="Não consegui carregar as medições. Recarregue a página.";
-    });
+    }
+    ADMIN.ouvirNo("public/history", 1000, function(h){ hist=h; atualizar(); });
+    ADMIN.ouvirNo("private/research", 1000, function(r){ res=r; atualizar(); });
   };
   ADMIN.guard("/medicoes/");
 })();

@@ -164,6 +164,19 @@
         out.sort(function(a,b){ return (b.at||0)-(a.at||0); });
         return out;
       });
+    },
+
+    /* ouve um nó em tempo real; cb recebe o array ordenado por 'at' a cada mudança (e na hora). Retorna função para parar de ouvir. */
+    ouvirNo: function(path, limit, cb){
+      var ref = firebase.database().ref(path).orderByChild("at").limitToLast(limit||200);
+      var fn = function(snap){
+        var out=[];
+        snap.forEach(function(ch){ var v=ch.val()||{}; v._key=ch.key; out.push(v); });
+        out.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+        cb(out);
+      };
+      ref.on("value", fn);
+      return function(){ ref.off("value", fn); };
     }
   };
 
