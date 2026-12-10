@@ -52,5 +52,11 @@
     });
     var out = document.getElementById("btn-sair");
     if(out) out.addEventListener("click", function(){ ADMIN.logout(); });
+    var menu = document.getElementById("btn-menu");
+    var side = document.querySelector(".sidebar");
+    if(menu && side) menu.addEventListener("click", function(){ side.classList.toggle("open"); });
+    document.querySelectorAll(".nav a").forEach(function(a){
+      a.addEventListener("click", function(){ if(side) side.classList.remove("open"); });
+    });
   });
 })();
