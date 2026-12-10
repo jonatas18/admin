@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monitoramento — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: monitoramento de SSL/TLS, disponibilidade, DNS e qualidade dos dados.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/monitoramento/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-WVgwZeNCwddZ8ICh/LMF80sBqnKioEB2dX6AG5lwVwU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://jonatasnapivosk.com.br https://admin.jonatasnapivosk.com.br https://crt.sh https://cloudflare-dns.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css?v=13">
+<style>
+.alert{display:none;border:1px solid #78350f;background:#2a1a08;color:#fcd34d;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:16px}
+.alert.on{display:block}
+.alert.bad{border-color:#7f1d1d;background:#2a0d0d;color:#fca5a5}
+.alert b{color:inherit}
+.prob{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.prob span{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.prob span b{color:var(--ink)}
+.kv{color:var(--muted);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="appbar" id="appbar"></header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Monitoramento</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Certificados SSL/TLS, disponibilidade, DNS e qualidade dos dados.</div></div>
+      <div><button class="btn" id="btn-verificar" type="button">Verificar agora</button></div>
+    </div>
+    <div class="alert" id="alerta" role="alert"></div>
+    <p class="err" id="erro"></p>
+    <p class="mut small">O monitoramento roda no seu navegador e só verifica enquanto o Admin estiver aberto. Não há verificação contínua em segundo plano nem envio de e-mail ou notificação.</p>
+
+    <div class="card">
+      <h2>SSL/TLS — validade dos certificados</h2>
+      <p class="hint">Consulta o log público de certificados (crt.sh) e mostra o certificado válido mais recente de cada domínio. Atenção quando faltarem menos de 30 dias.</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Domínio</th><th>Emissor</th><th>Validade</th><th class="num">Dias restantes</th><th>Status</th></tr></thead>
+        <tbody id="tb-ssl">
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="kv" id="ssl-quando"></p>
+    </div>
+
+    <div class="card">
+      <h2>Disponibilidade</h2>
+      <p class="hint">Verifica se o site, o Admin e o banco de dados respondem, com o tempo de resposta medido no seu navegador agora.</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Alvo</th><th>Status</th><th class="num">Tempo de resposta</th><th class="num">HTTP</th><th>Última falha</th></tr></thead>
+        <tbody id="tb-disp">
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="kv">O código HTTP do site e do Admin não pode ser lido pelo navegador (origens diferentes sem CORS): ali vale "respondeu" ou "sem resposta". O código do Firebase é lido de verdade.</p>
+      <p class="kv" id="disp-quando"></p>
+    </div>
+
+    <div class="card">
+      <h2>DNS</h2>
+      <p class="hint">Consulta DNS-over-HTTPS (Cloudflare) e mostra os IPs resolvidos e a latência da consulta.</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Domínio</th><th>IPs resolvidos</th><th class="num">Latência</th><th>Status</th></tr></thead>
+        <tbody id="tb-dns">
+          <tr><td colspan="4"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="4"><span class="sk sk-tb"></span></td></tr>
+          <tr><td colspan="4"><span class="sk sk-tb"></span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="kv" id="dns-quando"></p>
+    </div>
+
+    <div class="card">
+      <h2>Qualidade dos dados</h2>
+      <p class="hint">Varre as medições guardadas no banco e aponta registros incompletos, inconsistentes ou inválidos. Atualiza em tempo real quando chega um teste novo.</p>
+      <div id="dq-body">
+        <div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
+        <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
+        <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
+      </div>
+      <p class="kv" id="dq-quando"></p>
+    </div>
+
+    <p class="mut small" style="margin-top:14px">Os avisos de Atenção e Falha aparecem no topo desta página. Falhas também ficam visíveis aqui, na coluna "Última falha" da disponibilidade. Não há registro automático em Logs nem envio de alertas por e-mail.</p>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js?v=10"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var DOMINIOS=["jonatasnapivosk.com.br","admin.jonatasnapivosk.com.br"];
+  var ALVOS=[
+    {nome:"Site público", url:"https://jonatasnapivosk.com.br/", cors:false},
+    {nome:"Admin", url:"https://admin.jonatasnapivosk.com.br/", cors:false},
+    {nome:"Firebase (Realtime Database)", url:"https://monitor-site-d5110-default-rtdb.firebaseio.com/public/history.json?orderBy=%22%24key%22&limitToLast=1", cors:true}
+  ];
+  var DNS_DOMINIOS=["jonatasnapivosk.com.br","www.jonatasnapivosk.com.br","admin.jonatasnapivosk.com.br"];
+  var estado={ssl:{}, disp:{}, dns:{}, dq:null, falhas:{}};
+  var histDQ=null, resDQ=null, dqSemDados=false;
+
+  function badge(st){
+    if(st==="ok") return '<span class="badge ok">OK</span>';
+    if(st==="warn") return '<span class="badge warn">Atenção</span>';
+    if(st==="bad") return '<span class="badge bad">Falha</span>';
+    return '<span class="badge mut">—</span>';
+  }
+  function hora(ts){ try{ return new Date(ts).toLocaleTimeString("pt-BR"); }catch(e){ return ""; } }
+  function dataCurta(ts){ try{ return new Date(ts).toLocaleDateString("pt-BR"); }catch(e){ return ""; } }
+  function fetchTempo(url, opts, ms){
+    var c=null, t=null;
+    try{ c=new AbortController(); }catch(e){}
+    if(c){ t=setTimeout(function(){ try{ c.abort(); }catch(e){} }, ms||20000); opts=opts||{}; opts.signal=c.signal; }
+    return fetch(url, opts).then(function(r){ if(t) clearTimeout(t); return r; }, function(e){ if(t) clearTimeout(t); throw e; });
+  }
+
+  /* ---------- alertas ---------- */
+  function atualizarAlerta(){
+    var msgs=[], ruim=false;
+    Object.keys(estado.ssl).forEach(function(d){
+      var s=estado.ssl[d];
+      if(s.st==="warn"){ msgs.push("SSL/TLS: o certificado de "+d+" vence em "+s.dias+" dias."); }
+      if(s.st==="bad"){ ruim=true; msgs.push("SSL/TLS: "+d+" — "+(s.det||"falha.")); }
+    });
+    Object.keys(estado.disp).forEach(function(n){
+      var s=estado.disp[n];
+      if(s.st==="bad"){ ruim=true; msgs.push("Disponibilidade: "+n+" sem resposta."); }
+    });
+    Object.keys(estado.dns).forEach(function(d){
+      var s=estado.dns[d];
+      if(s.st==="bad"){ ruim=true; msgs.push("DNS: "+d+" — "+(s.det||"falha na resolução.")); }
+    });
+    if(estado.dq && estado.dq.comProb>0){ msgs.push("Qualidade dos dados: "+ADMIN.fmtInt(estado.dq.comProb)+" de "+ADMIN.fmtInt(estado.dq.total)+" medições com problema."); }
+    var el=$("alerta");
+    if(!msgs.length){ el.className="alert"; el.innerHTML=""; return; }
+    el.className="alert on"+(ruim?" bad":"");
+    el.innerHTML="<b>Atenção:</b><br>"+msgs.map(function(m){ return ADMIN.esc(m); }).join("<br>");
+  }
+
+  /* ---------- 1. SSL/TLS ---------- */
+  function renderSSL(){
+    var h="";
+    DOMINIOS.forEach(function(d){
+      var s=estado.ssl[d];
+      if(!s){ h+='<tr><td>'+ADMIN.esc(d)+'</td><td colspan="3">Verificando…</td><td>'+badge("mut")+'</td></tr>'; return; }
+      if(s.st==="bad"){
+        h+='<tr><td>'+ADMIN.esc(d)+'</td><td colspan="3">'+ADMIN.esc(s.det||"Falha.")+'</td><td>'+badge("bad")+'</td></tr>';
+      }else{
+        h+='<tr><td>'+ADMIN.esc(d)+'</td><td>'+ADMIN.esc(s.emissor)+'</td><td>'+dataCurta(s.fim)+'</td><td class="num">'+ADMIN.fmtInt(s.dias)+' dias</td><td>'+badge(s.st)+'</td></tr>';
+      }
+    });
+    $("tb-ssl").innerHTML=h;
+    $("ssl-quando").textContent="Última verificação: "+hora(Date.now());
+  }
+  function checarSSL(){
+    $("tb-ssl").innerHTML='<tr><td colspan="5"><span class="sk sk-tb"></span></td></tr><tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>';
+    var feitos=0;
+    DOMINIOS.forEach(function(d){
+      fetchTempo("https://crt.sh/?q="+encodeURIComponent(d)+"&output=json", {cache:"no-store"}, 20000)
+        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+        .then(function(arr){
+          var agora=Date.now(), melhor=null;
+          (arr||[]).forEach(function(c){
+            var fim=Date.parse(c.not_after);
+            if(!fim || fim<=agora) return;
+            if(!melhor || fim>melhor.fim) melhor={fim:fim, emissor:c.issuer_name||"—"};
+          });
+          if(!melhor){ estado.ssl[d]={st:"bad", det:"Certificado expirado ou nenhum válido encontrado."}; }
+          else{
+            var dias=Math.floor((melhor.fim-agora)/86400000);
+            estado.ssl[d]={st:dias<30?"warn":"ok", emissor:melhor.emissor, fim:melhor.fim, dias:dias};
+          }
+        })
+        .catch(function(){ estado.ssl[d]={st:"bad", det:"Não foi possível consultar o crt.sh."}; })
+        .then(function(){
+          feitos++;
+          if(feitos===DOMINIOS.length){ renderSSL(); atualizarAlerta(); }
+        });
+    });
+  }
+
+  /* ---------- 2. Disponibilidade ---------- */
+  function renderDisp(){
+    var h="";
+    ALVOS.forEach(function(a){
+      var s=estado.disp[a.nome];
+      if(!s){ h+='<tr><td>'+ADMIN.esc(a.nome)+'</td><td>'+badge("mut")+'</td><td class="num">—</td><td class="num">—</td><td>—</td></tr>'; return; }
+      var ultFalha=estado.falhas[a.nome]? hora(estado.falhas[a.nome]) : "—";
+      var http=a.cors ? (s.status!=null? String(s.status) : "—") : "respondeu";
+      if(s.st==="bad") http="—";
+      h+='<tr><td>'+ADMIN.esc(a.nome)+'</td><td>'+badge(s.st)+'</td><td class="num">'+(s.ms!=null? s.ms+" ms" : "—")+'</td><td class="num">'+http+'</td><td>'+ultFalha+'</td></tr>';
+    });
+    $("tb-disp").innerHTML=h;
+    $("disp-quando").textContent="Última verificação: "+hora(Date.now());
+  }
+  function checarDisp(){
+    $("tb-disp").innerHTML='<tr><td colspan="5"><span class="sk sk-tb"></span></td></tr><tr><td colspan="5"><span class="sk sk-tb"></span></td></tr><tr><td colspan="5"><span class="sk sk-tb"></span></td></tr>';
+    var feitos=0;
+    ALVOS.forEach(function(a){
+      var t0=performance.now();
+      var p=a.cors
+        ? fetchTempo(a.url, {cache:"no-store"}, 20000).then(function(r){ return {ok:r.ok, status:r.status}; })
+        : fetchTempo(a.url, {method:"GET", mode:"no-cors", cache:"no-store"}, 20000).then(function(){ return {ok:true, status:null}; });
+      p.then(function(r){
+        var ms=Math.round(performance.now()-t0);
+        estado.disp[a.nome]={st:r.ok?"ok":"bad", ms:ms, status:r.status};
+      }).catch(function(){
+        estado.disp[a.nome]={st:"bad", ms:null, status:null};
+        estado.falhas[a.nome]=Date.now();
+      }).then(function(){
+        feitos++;
+        if(feitos===ALVOS.length){ renderDisp(); atualizarAlerta(); }
+      });
+    });
+  }
+
+  /* ---------- 3. DNS ---------- */
+  function renderDNS(){
+    var h="";
+    DNS_DOMINIOS.forEach(function(d){
+      var s=estado.dns[d];
+      if(!s){ h+='<tr><td>'+ADMIN.esc(d)+'</td><td>Verificando…</td><td class="num">—</td><td>'+badge("mut")+'</td></tr>'; return; }
+      if(s.st==="bad"){
+        h+='<tr><td>'+ADMIN.esc(d)+'</td><td>'+ADMIN.esc(s.det||"Falha.")+'</td><td class="num">—</td><td>'+badge("bad")+'</td></tr>';
+      }else{
+        h+='<tr><td>'+ADMIN.esc(d)+'</td><td>'+ADMIN.esc(s.ips.join(", "))+'</td><td class="num">'+s.ms+' ms</td><td>'+badge("ok")+'</td></tr>';
+      }
+    });
+    $("tb-dns").innerHTML=h;
+    $("dns-quando").textContent="Última verificação: "+hora(Date.now());
+  }
+  function checarDNS(){
+    $("tb-dns").innerHTML='<tr><td colspan="4"><span class="sk sk-tb"></span></td></tr><tr><td colspan="4"><span class="sk sk-tb"></span></td></tr><tr><td colspan="4"><span class="sk sk-tb"></span></td></tr>';
+    var feitos=0;
+    DNS_DOMINIOS.forEach(function(d){
+      var t0=performance.now();
+      fetchTempo("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(d)+"&type=A", {headers:{Accept:"application/dns-json"}, cache:"no-store"}, 20000)
+        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+        .then(function(j){
+          var ms=Math.round(performance.now()-t0);
+          var ips=(j.Answer||[]).filter(function(a){ return a.type===1; }).map(function(a){ return a.data; });
+          if(j.Status===0 && ips.length){ estado.dns[d]={st:"ok", ips:ips, ms:ms}; }
+          else{ estado.dns[d]={st:"bad", ips:[], ms:ms, det:"Resposta DNS sem registros A (Status "+j.Status+")."}; }
+        })
+        .catch(function(){ estado.dns[d]={st:"bad", ips:[], ms:null, det:"Não foi possível consultar o DNS."}; })
+        .then(function(){
+          feitos++;
+          if(feitos===DNS_DOMINIOS.length){ renderDNS(); atualizarAlerta(); }
+        });
+    });
+  }
+
+  /* ---------- 4. Qualidade dos dados ---------- */
+  function problemasDe(t, r){
+    var prob=[];
+    if(!(typeof t.d==="number"&&t.d>0)) prob.push("download inválido");
+    if(!(typeof t.u==="number"&&t.u>=0)) prob.push("upload inválido");
+    if(!(typeof t.p==="number"&&t.p>=0)) prob.push("ping inválido");
+    if(typeof t.d==="number"&&t.d>10000) prob.push("download absurdo");
+    if(!t.cc) prob.push("sem país");
+    if(!((r.isp||"").trim())) prob.push("sem provedor");
+    if(!((r.brw||"").trim())) prob.push("sem navegador");
+    return prob;
+  }
+  function renderDQ(){
+    var el=$("dq-body");
+    if(dqSemDados && !estado.dq){
+      el.innerHTML='<p class="mut">Não foi possível carregar as medições. Recarregue a página ou toque em "Verificar agora".</p>';
+      $("dq-quando").textContent="";
+      return;
+    }
+    if(!estado.dq) return;
+    var d=estado.dq;
+    var h='<p><b>'+ADMIN.fmtInt(d.total)+'</b> medições verificadas · <b>'+ADMIN.fmtInt(d.comProb)+'</b> com problema '+badge(d.comProb===0?"ok":"warn")+'</p>';
+    h+='<div class="prob">';
+    h+='<span>Download inválido <b>'+ADMIN.fmtInt(d.cont.download)+'</b></span>';
+    h+='<span>Upload inválido <b>'+ADMIN.fmtInt(d.cont.upload)+'</b></span>';
+    h+='<span>Ping inválido <b>'+ADMIN.fmtInt(d.cont.ping)+'</b></span>';
+    h+='<span>Download absurdo <b>'+ADMIN.fmtInt(d.cont.absurdo)+'</b></span>';
+    h+='<span>Sem país <b>'+ADMIN.fmtInt(d.cont.pais)+'</b></span>';
+    h+='<span>Sem provedor <b>'+ADMIN.fmtInt(d.cont.provedor)+'</b></span>';
+    h+='<span>Sem navegador <b>'+ADMIN.fmtInt(d.cont.navegador)+'</b></span>';
+    h+='</div>';
+    if(d.ruins.length){
+      h+='<div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Data</th><th>Problemas</th></tr></thead><tbody>';
+      d.ruins.forEach(function(x){
+        h+='<tr><td>'+ADMIN.esc(x.id)+'</td><td>'+dataCurta(x.at)+' '+hora(x.at)+'</td><td>'+ADMIN.esc(x.prob.join(", "))+'</td></tr>';
+      });
+      h+='</tbody></table></div>';
+      h+='<p class="kv">Mostrando os '+d.ruins.length+' piores casos (mais problemas, mais recentes).</p>';
+    }else{
+      h+='<p class="mut">Nenhum registro com problema.</p>';
+    }
+    el.innerHTML=h;
+    $("dq-quando").textContent="Última verificação: "+hora(Date.now());
+  }
+  function analisarDQ(){
+    if(!histDQ || !resDQ) return;
+    var mapa={}; resDQ.forEach(function(r){ mapa[r._key]=r; });
+    var porAt={}; resDQ.forEach(function(r){ porAt[r.at]=r; });
+    var cont={download:0, upload:0, ping:0, absurdo:0, pais:0, provedor:0, navegador:0};
+    var ruins=[];
+    histDQ.forEach(function(t){
+      var r=mapa[t._key]||porAt[t.at]||{};
+      var prob=problemasDe(t, r);
+      if(!prob.length) return;
+      prob.forEach(function(p){
+        if(p==="download inválido") cont.download++;
+        else if(p==="upload inválido") cont.upload++;
+        else if(p==="ping inválido") cont.ping++;
+        else if(p==="download absurdo") cont.absurdo++;
+        else if(p==="sem país") cont.pais++;
+        else if(p==="sem provedor") cont.provedor++;
+        else if(p==="sem navegador") cont.navegador++;
+      });
+      ruins.push({id:t._key, at:t.at||0, prob:prob});
+    });
+    ruins.sort(function(a,b){ return (b.prob.length-a.prob.length) || ((b.at||0)-(a.at||0)); });
+    estado.dq={total:histDQ.length, comProb:ruins.length, cont:cont, ruins:ruins.slice(0,10)};
+    renderDQ();
+    atualizarAlerta();
+  }
+  function iniciarDQ(){
+    ADMIN.ouvirNo("public/history", 1000, function(arr){ histDQ=arr; analisarDQ(); });
+    ADMIN.ouvirNo("private/research", 1000, function(arr){ resDQ=arr; analisarDQ(); });
+    setTimeout(function(){
+      if(!estado.dq){ dqSemDados=true; renderDQ(); }
+    }, 20000);
+  }
+
+  /* ---------- verificação geral ---------- */
+  function verificarTudo(){
+    $("alerta").className="alert";
+    $("alerta").innerHTML="";
+    $("erro").textContent="";
+    checarSSL();
+    checarDisp();
+    checarDNS();
+    renderDQ();
+  }
+  $("btn-verificar").addEventListener("click", verificarTudo);
+  window.onAdminAuth=function(){ iniciarDQ(); verificarTudo(); };
+  ADMIN.guard("/monitoramento/");
+})();
+</script>
+</body>
+</html>
