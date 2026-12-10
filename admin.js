@@ -5,13 +5,13 @@
   var CFG = {apiKey:"AIzaSyBf4xTjuJfo4kbbiScZoWvfaPEn54I0yoU",authDomain:"monitor-site-d5110.firebaseapp.com",databaseURL:"https://monitor-site-d5110-default-rtdb.firebaseio.com",projectId:"monitor-site-d5110",storageBucket:"monitor-site-d5110.firebasestorage.app",messagingSenderId:"376957048502",appId:"1:376957048502:web:35b17dcb576faa4e6a7817"};
   try{ if(!firebase.apps.length) firebase.initializeApp(CFG); }catch(e){}
   /* ---- Shell único do Admin (topo + menu): definido uma só vez aqui ---- */
-  var SHELL_APPBAR = `<div class="brand-mini"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" width="34" height="34"></span><b>Admin</b></div>
+  var SHELL_APPBAR = `<div class="brand-mini"><span class="mark">JN</span><b>Admin</b></div>
   <button id="btn-menu" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
   <div class="userchip">
     <span class="who"><small>Conectado como</small><b id="who-name">…</b></span>
     <button id="btn-sair" type="button">Sair</button>
   </div>`;
-  var SHELL_SIDEBAR = `<div class="brand"><span class="mark">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" width="34" height="34"></span><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
+  var SHELL_SIDEBAR = `<div class="brand"><span class="mark">JN</span><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
     <nav class="nav">
       <a data-r="/" href="/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Visão geral</a>
       <a data-r="/medicoes/" href="/medicoes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="16" x2="7" y2="11"/><line x1="12" y1="16" x2="12" y2="7"/><line x1="17" y1="16" x2="17" y2="4"/></svg></span> Medições</a>
@@ -35,10 +35,6 @@
     if(ap && !ap.hasChildNodes()) ap.innerHTML = SHELL_APPBAR;
     var sb = document.getElementById("sidebar");
     if(sb && !sb.hasChildNodes()) sb.innerHTML = SHELL_SIDEBAR;
-    /* se a foto do logo falhar, remove a img e deixa só o "JN" */
-    document.querySelectorAll(".mark img").forEach(function(img){
-      img.addEventListener("error", function(){ img.remove(); });
-    });
   }
   injetarShell();
   window.ADMIN = {

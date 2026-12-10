@@ -14,8 +14,8 @@
 *{box-sizing:border-box}
 
 
-a{color:var(--dl);text-decoration:none}
-a:hover{text-decoration:underline}
+.main a{color:var(--dl);text-decoration:none}
+.main a:hover{text-decoration:underline}
 .top h1{font-size:1.4rem;margin:8px 0 4px}
 .top .back{color:var(--muted);font-size:.85rem}
 .top .back:hover{color:var(--ink)}
@@ -77,8 +77,8 @@ a:hover{text-decoration:underline}
 .loginbox input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:1rem}
 .loginbox input:focus{outline:2px solid var(--dl);outline-offset:1px}
 .err{color:#fca5a5;font-size:.85rem;min-height:1.2em;margin:10px 0 0}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer}
-button:disabled{opacity:.55;cursor:default}
+.main button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer}
+.main button:disabled{opacity:.55;cursor:default}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:10px 16px;font-size:.9rem}
 .sumwrap{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:20}
 .sumwrap[hidden]{display:none}
@@ -91,7 +91,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink
 .sumacts{display:flex;gap:8px;margin-top:14px}
 .sumacts button{flex:1;padding:11px}
 .sumacts .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* ===== topo / perfil ===== */
 
