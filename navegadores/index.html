@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: navegadores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/navegadores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-p258ABkCz2JZyQkvWF9K82HfpLB0fWwepKZB15GOuJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-BCm5wcXPDy20YrFGb7uGt4RG2RNZqXOPfg+bmKVOphU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=12">
 </head>
 <body>
@@ -22,11 +22,6 @@
     <p class="err" id="erro"></p>
     <div class="grid two">
       <div class="card"><h2>Por navegador</h2><p class="hint">Quantidade de testes por navegador.</p><div id="por-nav"><div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
-          <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
-          <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
-          <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
-          <div class="sk-row"><span class="sk" style="height:13px;width:28%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:10%"></span></div></div></div>
-      <div class="card"><h2>Por navegador e sistema</h2><p class="hint">Navegador × dispositivo (quando identificado).</p><div id="por-nav-dev"><div class="sk-row"><span class="sk" style="height:13px;width:38%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:32%"></span></div>
           <div class="sk-row"><span class="sk" style="height:13px;width:30%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:24%"></span></div>
           <div class="sk-row"><span class="sk" style="height:13px;width:42%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:18%"></span></div>
           <div class="sk-row"><span class="sk" style="height:13px;width:34%"></span><span class="sk" style="height:13px;width:36px;margin-left:auto"></span><span class="sk" style="height:8px;width:14%"></span></div>
@@ -56,15 +51,12 @@
   }
   var ultRes = null;
   function renderizar(res){
-    var porNav={}, porNavDev={};
+    var porNav={};
     res.forEach(function(r){
       var nv=(r.brw||"").trim()||"Não identificado";
-      var dv=(r.dev||"").trim()||"Não identificado";
       porNav[nv]=(porNav[nv]||0)+1;
-      var k=nv+" · "+dv; porNavDev[k]=(porNavDev[k]||0)+1;
     });
     tabela($("por-nav"), porNav, "Navegador");
-    tabela($("por-nav-dev"), porNavDev, "Navegador × dispositivo");
   }
   /* cada teste novo atualiza as tabelas na hora, sem recarregar */
   function iniciarTempoReal(){
