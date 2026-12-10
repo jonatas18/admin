@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Entrar na área administrativa do site.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/login/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-uyQxRRgU4V+voO0SScNHEAF7Bku5to9rCXsn+0Yov24='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css">
+<style>
+body{display:flex; align-items:center; justify-content:center; min-height:100vh; min-height:100dvh; padding:20px 14px; background:radial-gradient(1000px 520px at 50% -12%,#14304f 0%,transparent 62%),radial-gradient(700px 420px at 100% 100%,#1b1a3d 0%,transparent 60%),var(--bg); background-attachment:fixed}
+.auth{width:100%; max-width:420px}
+.brand{text-align:center; margin-bottom:6px}
+.lock{width:56px; height:56px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0ea5e9,#6366f1); box-shadow:0 0 24px #6366f166; color:#fff}
+.lock svg{width:26px; height:26px}
+.site{color:var(--muted); font-size:.8rem; margin:0 0 4px}
+.brand h1{font-size:1.35rem; margin:0 0 4px}
+.note{color:var(--muted); font-size:.8rem; line-height:1.4; margin:0}
+.authcard label{display:block; color:var(--muted); font-size:.8rem; margin:14px 0 4px}
+.authcard input{width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); font-size:1rem}
+.authcard input:focus{outline:2px solid var(--acc); outline-offset:1px}
+button{width:100%; padding:14px; border:0; border-radius:12px; background:linear-gradient(90deg,#0ea5e9,#6366f1); color:#fff; font-weight:600; font-size:1.05rem; cursor:pointer}
+button:disabled{opacity:.55; cursor:default}
+.tempo{text-align:center; color:var(--muted); font-size:.78rem; margin:14px 0 0; min-height:1.1em}
+.tempo.urgente{color:#f87171; font-weight:600}
+.rodape{text-align:center; color:var(--muted); font-size:.72rem; margin:14px 0 0}
+</style>
+</head>
+<body>
+<main class="auth">
+  <section class="card authcard">
+    <div class="brand">
+      <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <p class="site">admin.jonatasnapivosk.com.br</p>
+      <h1>Admin</h1>
+      <p class="note">Área administrativa, só para o dono do site.</p>
+    </div>
+    <form id="loginform">
+      <label for="email">Usuário ou e-mail</label>
+      <input id="email" type="text" autocomplete="username" placeholder="Digite seu usuário ou e-mail" autocapitalize="none" spellcheck="false" required>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <p class="err" id="loginerr"></p>
+      <p class="okm" id="loginok"></p>
+      <button id="btn-entrar" type="submit">Entrar</button>
+    </form>
+    <p style="text-align:center; margin-top:12px"><a href="#" id="esqueci" style="font-size:.85rem">Esqueci a senha</a></p>
+    <p class="tempo" id="tempo"></p>
+    <div id="expirado" hidden>
+      <p class="err" style="text-align:center">Tempo de login esgotado.</p>
+      <p class="note" style="text-align:center">Por segurança, recarregue a página para entrar.</p>
+      <button id="btn-recarregar" type="button" style="margin-top:12px">Recarregar página</button>
+    </div>
+  </section>
+  <p class="rodape">Protegido por Firebase Authentication</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var OWNER="jonatasnapivoski17@gmail.com";
+  var CFG={apiKey:"AIzaSyBf4xTjuJfo4kbbiScZoWvfaPEn54I0yoU",authDomain:"monitor-site-d5110.firebaseapp.com",databaseURL:"https://monitor-site-d5110-default-rtdb.firebaseio.com",projectId:"monitor-site-d5110",storageBucket:"monitor-site-d5110.firebasestorage.app",messagingSenderId:"376957048502",appId:"1:376957048502:web:35b17dcb576faa4e6a7817"};
+  try{if(!firebase.apps.length)firebase.initializeApp(CFG);}catch(e){}
+  function nextUrl(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var n=q.get("next")||"/";
+      if(n.indexOf("/")!==0||n.indexOf("//")===0)return "/";
+      return n;
+    }catch(e){return "/";}
+  }
+  var NEXT=nextUrl();
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get("denied")==="1"){$("loginerr").textContent="Esta conta não tem acesso a esta página. Entre com a conta do dono.";}
+  }catch(e){}
+  function mapEmail(em){
+    em=(em||"").trim();
+    if(em.indexOf("@")===-1){
+      if(em.toLowerCase()==="jonatasnapivosk")return OWNER;
+      return null;
+    }
+    return em;
+  }
+  function msgErro(code){
+    if(code==="auth/wrong-password"||code==="auth/user-not-found"||code==="auth/invalid-credential")return "Usuário/e-mail ou senha incorretos.";
+    if(code==="auth/invalid-email")return "E-mail inválido.";
+    if(code==="auth/too-many-requests")return "Muitas tentativas. Aguarde e tente de novo.";
+    return "Não consegui entrar. Tente de novo.";
+  }
+  $("loginform").addEventListener("submit",function(e){
+    e.preventDefault();
+    var em=mapEmail($("email").value);
+    var pw=$("senha").value;
+    if(em===null){$("loginerr").textContent="Usuário não encontrado.";$("loginok").textContent="";return;}
+    if(!pw){$("loginerr").textContent="Digite a senha.";$("loginok").textContent="";return;}
+    $("loginerr").textContent="";$("loginok").textContent="";$("btn-entrar").disabled=true;
+    firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){
+      location.replace(NEXT);
+    }).catch(function(err){
+      $("btn-entrar").disabled=false;
+      $("loginerr").textContent=msgErro(err&&err.code||"");
+    });
+  });
+  $("esqueci").addEventListener("click",function(e){
+    e.preventDefault();
+    var em=mapEmail($("email").value);
+    if(em===null){$("loginerr").textContent="Digite o usuário ou e-mail acima para receber o link de redefinição.";$("loginok").textContent="";return;}
+    $("loginerr").textContent="";$("loginok").textContent="";
+    firebase.auth().sendPasswordResetEmail(em).then(function(){
+      $("loginok").textContent="Enviamos um link de redefinição para "+em+". Confira também a caixa de spam.";
+    }).catch(function(err){
+      $("loginerr").textContent=msgErro(err&&err.code||"");
+    });
+  });
+  var LIMITE_MIN=5, LIMITE_MS=LIMITE_MIN*60*1000, expirado=false;
+  var tempoEl=$("tempo");
+  function fmtTempo(ms){
+    var s=Math.max(0,Math.ceil(ms/1000)), m=Math.floor(s/60), r=s%60;
+    return "Expira em "+m+":"+(r<10?"0":"")+r;
+  }
+  var inicio=Date.now();
+  tempoEl.textContent=fmtTempo(LIMITE_MS);
+  var ivTempo=setInterval(function(){
+    var rest=LIMITE_MS-(Date.now()-inicio);
+    if(rest<=0){clearInterval(ivTempo);tempoEl.textContent="";return;}
+    tempoEl.textContent=fmtTempo(rest);
+    if(rest<=60000)tempoEl.classList.add("urgente");
+  },1000);
+  function expirarLogin(){
+    if(expirado)return; expirado=true; clearInterval(ivTempo);
+    try{
+      $("email").disabled=true; $("senha").disabled=true; $("btn-entrar").disabled=true;
+      $("esqueci").style.pointerEvents="none"; $("esqueci").style.opacity=".5";
+      $("loginform").style.display="none"; tempoEl.textContent=""; $("expirado").hidden=false;
+    }catch(e){}
+  }
+  var timerExpira=setTimeout(expirarLogin, LIMITE_MS);
+  $("btn-recarregar").addEventListener("click", function(){ location.reload(); });
+  firebase.auth().onAuthStateChanged(function(user){
+    if(user&&user.email===OWNER){clearTimeout(timerExpira);clearInterval(ivTempo);location.replace(NEXT);}
+  });
+})();
+</script>
+</body>
+</html>
