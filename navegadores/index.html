@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: navegadores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/navegadores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-+9eTqcQyvtB6XW4fp5IkBw/OLcky2mp9CJo4tc53zz0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-p258ABkCz2JZyQkvWF9K82HfpLB0fWwepKZB15GOuJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=11">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <div class="topbar">
-      <div><h1>Navegadores</h1><div class="sub">Distribuição dos navegadores identificados nos testes (pesquisa privada).</div></div>
+      <div><h1>Navegadores</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Distribuição dos navegadores identificados nos testes (pesquisa privada).</div></div>
       <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
     </div>
     <p class="err" id="erro"></p>
@@ -46,22 +46,31 @@
     });
     el.innerHTML=h+'</tbody></table>';
   }
-  function carregar(){
+  var ultRes = null;
+  function renderizar(res){
+    var porNav={}, porNavDev={};
+    res.forEach(function(r){
+      var nv=(r.brw||"").trim()||"Não identificado";
+      var dv=(r.dev||"").trim()||"Não identificado";
+      porNav[nv]=(porNav[nv]||0)+1;
+      var k=nv+" · "+dv; porNavDev[k]=(porNavDev[k]||0)+1;
+    });
+    tabela($("por-nav"), porNav, "Navegador");
+    tabela($("por-nav-dev"), porNavDev, "Navegador × dispositivo");
+  }
+  /* cada teste novo atualiza as tabelas na hora, sem recarregar */
+  function iniciarTempoReal(){
     $("erro").textContent="";
-    ADMIN.lerNo("private/research", 1000).then(function(res){
-      var porNav={}, porNavDev={};
-      res.forEach(function(r){
-        var nv=(r.brw||"").trim()||"Não identificado";
-        var dv=(r.dev||"").trim()||"Não identificado";
-        porNav[nv]=(porNav[nv]||0)+1;
-        var k=nv+" · "+dv; porNavDev[k]=(porNavDev[k]||0)+1;
-      });
-      tabela($("por-nav"), porNav, "Navegador");
-      tabela($("por-nav-dev"), porNavDev, "Navegador × dispositivo");
-    }).catch(function(){ $("erro").textContent="Não consegui carregar. Recarregue a página."; });
+    ADMIN.ouvirNo("private/research", 1000, function(res){
+      ultRes = res;
+      renderizar(res);
+    });
+  }
+  function carregar(){
+    if(ultRes) renderizar(ultRes);
   }
   $("btn-atualizar").addEventListener("click", carregar);
-  window.onAdminAuth=function(){ carregar(); };
+  window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/navegadores/");
 })();
 </script>
