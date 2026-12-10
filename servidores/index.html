@@ -7,10 +7,18 @@
 <meta name="description" content="Painel administrativo: servidores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/servidores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-F+FSvGwTC5Hd0AP2FHJ9+HsTNV11Ek2TiEZ8pg+x2cU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-F+FSvGwTC5Hd0AP2FHJ9+HsTNV11Ek2TiEZ8pg+x2cU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css">
 </head>
 <body>
+<header class="appbar">
+  <div class="brand-mini"><div class="mark">JN</div><b>Admin</b></div>
+  <div class="userchip">
+    <span class="avatar">JN<img src="https://github.com/jonatas18.png" alt="Foto de jonatasnapivosk" onerror="this.remove()"></span>
+    <span class="who"><small>Conectado como</small><b id="who-name">…</b></span>
+    <button id="btn-sair" type="button">Sair</button>
+  </div>
+</header>
 <div class="shell">
   <aside class="sidebar">
     <div class="brand"><div class="mark">JN</div><div><b>Admin</b><span>jonatasnapivosk.com.br</span></div></div>
@@ -27,9 +35,9 @@
       <a data-r="/logs/" href="/logs/"><span class="ic">≡</span> Logs</a>
       <a data-r="/seguranca/" href="/seguranca/"><span class="ic">⚿</span> Segurança</a>
       <a data-r="/configuracoes/" href="/configuracoes/"><span class="ic">⚙</span> Configurações</a>
+      <div class="sep"></div>
+      <a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener"><span class="ic">↗</span> Ver o site público</a>
     </nav>
-    <div class="side-foot">
-      <div>Conectado como</div>
       <div class="who">…</div>
       <button id="btn-sair" type="button">Sair da conta</button>
       <div style="margin-top:10px"><a href="https://jonatasnapivosk.com.br/" target="_blank" rel="noopener">Ver o site público ↗</a></div>

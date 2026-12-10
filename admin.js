@@ -15,7 +15,7 @@
       firebase.auth().onAuthStateChanged(function(user){
         if(user && user.email === OWNER_EMAIL){
           document.documentElement.classList.add("auth-ok");
-          var w = document.querySelector(".side-foot .who");
+          var w = document.getElementById("who-name");
           if(w) w.textContent = "jonatasnapivosk";
           if(typeof window.onAdminAuth === "function") window.onAdminAuth(user);
         }else if(user && !user.isAnonymous){
