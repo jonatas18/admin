@@ -121,6 +121,7 @@
      conta quem está no site principal ou no Admin. O registro some
      sozinho ao sair (onDisconnect) e volta sozinho se a rede cair e voltar. */
   var presencaAdminIniciada = false;
+  var presencaAdminRef = null;
   function registrarPresencaAdmin(){
     if(presencaAdminIniciada) return; presencaAdminIniciada = true;
     try{
@@ -128,12 +129,16 @@
       firebase.database().ref(".info/connected").on("value", function(snap){
         if(snap.val() === true){
           try{
-            var ref = firebase.database().ref("private/presence").push();
-            ref.onDisconnect().remove();
-            ref.set({at:new Date().toISOString(), pg:"admin"});
+            presencaAdminRef = firebase.database().ref("private/presence").push();
+            presencaAdminRef.onDisconnect().remove();
+            presencaAdminRef.set({at:new Date().toISOString(), pg:"admin", estado:"navegando"});
           }catch(e){}
         }
       });
+      /* batimento: renova o horário do registro para o Admin só contar registros recentes */
+      setInterval(function(){
+        try{ if(presencaAdminRef) presencaAdminRef.update({at:new Date().toISOString()}); }catch(e){}
+      }, 60000);
     }catch(e){}
   }
 

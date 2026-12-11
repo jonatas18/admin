@@ -227,11 +227,29 @@
       ultRes = research;
       renderizar();
     });
-    /* quantas pessoas estão no site agora (presença em tempo real) */
+    /* quantas pessoas estão no site agora (presença em tempo real).
+       Só conta registros com horário recente (últimos 3 minutos): um
+       registro parado não infla a contagem. Mostra também quantos estão
+       fazendo o teste e quantos estão só navegando. */
     A.ouvirNo("private/presence", 500, function(pres){
-      var n = pres ? pres.length : 0;
+      var agora = Date.now(), n = 0, testando = 0;
+      (pres || []).forEach(function(p){
+        var t = p && p.at ? Date.parse(p.at) : 0;
+        if(!t || agora - t > 3*60*1000) return;
+        n++;
+        if(p.estado === "testando") testando++;
+      });
+      var navegando = n - testando;
       texto("k-online", A.fmtInt(n));
-      texto("k-online-d", n === 0 ? "Ninguém no site agora" : (n === 1 ? "1 pessoa no site agora" : n + " pessoas no site agora"));
+      if(n === 0){
+        texto("k-online-d", "Ninguém no site agora");
+      }else if(testando > 0 && navegando > 0){
+        texto("k-online-d", testando + " testando · " + navegando + " só navegando");
+      }else if(testando > 0){
+        texto("k-online-d", testando === 1 ? "1 pessoa fazendo o teste" : testando + " pessoas fazendo o teste");
+      }else{
+        texto("k-online-d", n === 1 ? "1 pessoa só navegando" : n + " pessoas só navegando");
+      }
     });
     verificarServidores();
   }
