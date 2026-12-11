@@ -160,11 +160,7 @@
     /* exige login do dono; senão vai para /login/?next=... */
     guard: function(next){
       var n = next || location.pathname;
-      /* tela institucional enquanto a autenticação não resolve */
-      try{ if(window.Loading) Loading.tela.mostrar(); }catch(e){}
       firebase.auth().onAuthStateChanged(function(user){
-        /* autenticação resolvida: a tela some sozinha */
-        try{ if(window.Loading) Loading.tela.esconder(); }catch(e){}
         if(user && user.email === OWNER_EMAIL){
           document.documentElement.classList.add("auth-ok");
           var w = document.getElementById("who-name");

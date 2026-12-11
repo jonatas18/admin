@@ -169,12 +169,7 @@ button.ghost{min-height:44px}
   .hist.reg li span:nth-child(2){text-align:left}
 }
 @media (pointer:coarse){input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:#0f1722}
-::-webkit-scrollbar-thumb{background:#1f2d3d;border-radius:8px;border:2px solid #0f1722}
-::-webkit-scrollbar-thumb:hover{background:#38bdf8}
-html{scrollbar-width:thin;scrollbar-color:#1f2d3d #0f1722}
-@media (pointer:coarse){::-webkit-scrollbar{width:0;height:0;display:none}html{scrollbar-width:none}}
+/* barra de rolagem: ver /loading.css (compartilhado) */
 .foot nav{align-items:flex-start}
 .fgroup{display:flex;flex-direction:column;gap:2px;min-width:150px;text-align:left}
 .fgroup span{color:var(--ink);font-size:.75rem;font-weight:600;margin-bottom:2px}
@@ -222,7 +217,7 @@ html{scrollbar-width:thin;scrollbar-color:#1f2d3d #0f1722}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=14"></script>
+<script src="/admin.js?v=15"></script>
 <script>
 
 const $=id=>document.getElementById(id);
