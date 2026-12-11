@@ -55,3 +55,14 @@
   .ld-fade-in{animation:none}
   #ld-tela .ld-bar::before{animation:none;width:100%}
 }
+
+/* 8. Barra de rolagem (scrollbar) com a estética do site ------------------ */
+/* Trilho escuro, polegar em gradiente azul-roxo, cantos arredondados, fina. */
+/* Firefox: scrollbar-width / scrollbar-color. Chrome/Safari/Edge: ::-webkit-scrollbar. */
+/* A scrollbar não tem animação, então prefers-reduced-motion não se aplica aqui. */
+html{scrollbar-width:thin;scrollbar-color:#6366f1 #0f1722}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0f1722}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#38bdf8,#6366f1);border-radius:8px;border:2px solid #0f1722}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7dd3fc,#818cf8)}
+@media (pointer:coarse){::-webkit-scrollbar{width:0;height:0;display:none}html{scrollbar-width:none}}
