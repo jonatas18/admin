@@ -8,8 +8,10 @@
 <meta name="description" content="Entrar na área administrativa do site.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/login/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-uyQxRRgU4V+voO0SScNHEAF7Bku5to9rCXsn+0Yov24='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-9BSas23iPqCyNvrZXb8mwzwE5TdzfkxfVX1N+tiHsBM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
+<link rel="stylesheet" href="/loading.css?v=1">
+<script src="/loading.js?v=1"></script>
 <style>
 body{display:flex; align-items:center; justify-content:center; min-height:100vh; min-height:100dvh; padding:20px 14px; background:radial-gradient(1000px 520px at 50% -12%,#14304f 0%,transparent 62%),radial-gradient(700px 420px at 100% 100%,#1b1a3d 0%,transparent 60%),var(--bg); background-attachment:fixed}
 .auth{width:100%; max-width:420px}
@@ -106,11 +108,11 @@ button:disabled{opacity:.55; cursor:default}
     var pw=$("senha").value;
     if(em===null){$("loginerr").textContent="Usuário não encontrado.";$("loginok").textContent="";return;}
     if(!pw){$("loginerr").textContent="Digite a senha.";$("loginok").textContent="";return;}
-    $("loginerr").textContent="";$("loginok").textContent="";$("btn-entrar").disabled=true;
+    $("loginerr").textContent="";$("loginok").textContent="";if(window.Loading)Loading.dotOn($("btn-entrar"),"Entrando");else{$("btn-entrar").disabled=true;}
     firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){
       location.replace(NEXT);
     }).catch(function(err){
-      $("btn-entrar").disabled=false;
+      if(window.Loading)Loading.dotOff($("btn-entrar"),"Entrar");else{$("btn-entrar").disabled=false;}
       $("loginerr").textContent=msgErro(err&&err.code||"");
     });
   });
