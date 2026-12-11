@@ -7,7 +7,7 @@
 <meta name="description" content="Painel administrativo: mensagens do formulário de suporte.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mensagens/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-AqcC+j6gfP8FeqMcytG0NENudPcQzdwcliJ0+9rkZKw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-geKJH2K26b7KFYLQdlDxouOudUTIkEiiUDzYeNAT+xQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 </head>
 <body>
@@ -62,10 +62,11 @@
       var st=m.status||"novo";
       h+='<article class="card" style="margin-bottom:12px">';
       h+='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong>'+ADMIN.esc(m.name||"")+'</strong>'+badgeStatus(st)+'</div>';
-      h+='<p class="mut" style="margin:6px 0 2px">'+ADMIN.esc(m.email||"")+' · '+ADMIN.esc(m.subject||"")+' · '+fmtDataISO(m.at)+'</p>';
+      h+='<p class="mut" style="margin:6px 0 2px">'+(m.proto?('<b>Protocolo '+ADMIN.esc(m.proto)+'</b> · '):'')+ADMIN.esc(m.email||"")+' · '+ADMIN.esc(m.subject||"")+' · '+fmtDataISO(m.at)+'</p>';
       h+='<p style="white-space:pre-wrap;margin:10px 0 12px">'+ADMIN.esc(m.message||"")+'</p>';
       h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
-      var resp="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m.email||"")+"&su="+encodeURIComponent("Re: "+(m.subject||""));
+      var assuntoResp=m.proto?("Re: ["+m.proto+"] "+(m.subject||"")):("Re: "+(m.subject||""));
+      var resp="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m.email||"")+"&su="+encodeURIComponent(assuntoResp);
       h+='<a class="btn" href="'+ADMIN.esc(resp)+'" target="_blank" rel="noopener">Responder</a>';
       if(st==="novo")h+='<button class="btn" type="button" data-acao="lida" data-key="'+ADMIN.esc(m._key)+'">Marcar como lida</button>';
       if(st!=="respondida")h+='<button class="btn" type="button" data-acao="respondida" data-key="'+ADMIN.esc(m._key)+'">Marcar como respondida</button>';
