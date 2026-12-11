@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: operadoras.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/operadoras/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-4Ur/Hk6PkOz8sChq/3JduHnUAexGEVH7I9HbhRqWUy8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-PN30XARnkka3iIDVxF1KEqSrA3x78KOEGR5fpgQ4qwA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -51,7 +51,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -70,7 +70,7 @@
       var arr=Object.keys(m).map(function(k){ return [k, m[k]]; });
       arr.sort(function(a,b){ return b[1].n-a[1].n; });
       function med(a){ if(!a.length) return null; var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
-      if(!arr.length){ $("tb-op").innerHTML='<tr><td colspan="5" class="mut">Sem dados.</td></tr>'; }
+      if(!arr.length){ $("tb-op").innerHTML='<tr><td colspan="5" class="mut">Sem dados.</td></tr>'; if(window.Loading){ Loading.estado($("tb-op").querySelector("td"),"vazio",{texto:"Sem dados."}); } }
       else{
         var h="";
         arr.forEach(function(x){

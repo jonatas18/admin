@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: navegadores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/navegadores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-BCm5wcXPDy20YrFGb7uGt4RG2RNZqXOPfg+bmKVOphU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-FtXABO79yCuKBwQEsdROr9LjMwyvieJYnrKu44AF/gg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -36,14 +36,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
   function tabela(el, mapa, rotulo){
     var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
     arr.sort(function(a,b){ return b[1]-a[1]; });
-    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados.</p>'; return; }
+    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados.</p>'; if(window.Loading) Loading.estado(el,"vazio",{texto:"Sem dados."}); return; }
     var tot=0; arr.forEach(function(x){ tot+=x[1]; });
     var h='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:40%">%</th></tr></thead><tbody>';
     arr.forEach(function(x){

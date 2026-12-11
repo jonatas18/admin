@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: localizações.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/localizacoes/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-Mh5xCEBdpFVnNqyZVj4hKQBuwqPgbDDQQl0ZmHHq0T0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-j8kTbBeSbXzZ+6SApMajintS2Xz991ToThcGi5CYWrI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -45,7 +45,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -54,7 +54,7 @@
     var arr=Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
     arr=arr.filter(function(x){ return x[1]>=(min||1); });
     arr.sort(function(a,b){ return b[1]-a[1]; });
-    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados suficientes.</p>'; return; }
+    if(!arr.length){ el.innerHTML='<p class="mut">Sem dados suficientes.</p>'; if(window.Loading) Loading.estado(el,"vazio",{texto:"Sem dados suficientes."}); return; }
     var tot=0; arr.forEach(function(x){ tot+=x[1]; });
     var h='<table><thead><tr><th>'+rotulo+'</th><th class="num">Testes</th><th style="width:40%">%</th></tr></thead><tbody>';
     arr.forEach(function(x){

@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: listagem de medições.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/medicoes/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-38AhMy6MrIsl8zlI3Hxs4E3gWpeMT0hMX1RyeaCSt7g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-QQFTG0BlL6SXc5nGgOhe5enoAyx3y0coib4R7tqQSfc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -66,7 +66,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -117,7 +117,7 @@
     var ini=PAG*POR_PAG, fim=Math.min(total, ini+POR_PAG);
     var inv=FILTRADOS.filter(function(t){ return statusDe(t).length>0; }).length;
     $("resumo").textContent="Exibindo "+(total? (ini+1)+"–"+fim : 0)+" de "+ADMIN.fmtInt(total)+" medições · "+ADMIN.fmtInt(inv)+" com problema.";
-    if(!total){ tb.innerHTML='<tr><td colspan="13" class="mut">Nenhuma medição encontrada com esses filtros.</td></tr>'; $("paginacao").textContent=""; return; }
+    if(!total){ tb.innerHTML='<tr><td colspan="13" class="mut">Nenhuma medição encontrada com esses filtros.</td></tr>'; if(window.Loading){ Loading.estado(tb.querySelector("td"),"vazio",{texto:"Nenhuma medição encontrada com esses filtros."}); } $("paginacao").textContent=""; return; }
     var h="";
     FILTRADOS.slice(ini,fim).forEach(function(t){
       var r=RES_MAP[t._key]||{};
@@ -201,8 +201,15 @@
     });
     baixar("medicoes.json", JSON.stringify(out, null, 2), "application/json");
   }
-  $("btn-csv").addEventListener("click", exportarCSV);
-  $("btn-json").addEventListener("click", exportarJSON);
+  /* dots enquanto exporta; o setTimeout só deixa os pontos pintarem na tela (a exportação é síncrona) */
+  function exportarComDot(btn, rotulo, fn){
+    if(window.Loading) Loading.dotOn(btn, "Exportando…");
+    setTimeout(function(){
+      try{ fn(); }finally{ if(window.Loading) Loading.dotOff(btn, rotulo); }
+    }, 30);
+  }
+  $("btn-csv").addEventListener("click", function(){ exportarComDot($("btn-csv"), "Exportar CSV", exportarCSV); });
+  $("btn-json").addEventListener("click", function(){ exportarComDot($("btn-json"), "Exportar JSON", exportarJSON); });
   $("btn-filtrar").addEventListener("click", aplicarFiltros);
   $("btn-limpar").addEventListener("click", function(){
     $("f-id").value=""; $("f-periodo").value="7"; $("f-op").value=""; $("f-nav").value=""; $("f-dev").value=""; $("f-loc").value="";

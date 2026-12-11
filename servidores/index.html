@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: servidores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/servidores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-eR5lKeC824SnJHw8KqBAf5483WFBHtZ8hA9sGjAKieM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-MquQv9T5jtq+/OAE2KziLkvNRqpL7W8dXvhBbnXkq64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -40,7 +40,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -49,7 +49,7 @@
     {nome:"M-Lab NDT7", tipo:"Download / Upload", url:"https://ndt7.measurementlab.net/"}
   ];
   var ultHist = null;
-  function renderizar(hist){
+  function renderizar(hist, aoFim){
       var porSrv={};
       hist.forEach(function(t){ var s=(t.srv||"").trim()||"Não identificado"; porSrv[s]=(porSrv[s]||0)+1; });
       var linhas=ALVOS.map(function(a){
@@ -74,6 +74,7 @@
               h+='<tr><td>'+ADMIN.esc(x.nome)+'</td><td>'+ADMIN.esc(x.tipo)+'</td><td>'+(x.on?'<span class="badge ok">Online</span>':'<span class="badge bad">Offline</span>')+'</td><td class="num">'+(x.on? x.ms+" ms" : "–")+'</td><td class="num">'+ADMIN.fmtInt(x.testes)+'</td></tr>';
             });
             $("tb-srv").innerHTML=h;
+            if(typeof aoFim==="function") aoFim();
           }
         });
       });
@@ -87,9 +88,23 @@
     });
   }
   function carregar(){
-    if(ultHist) renderizar(ultHist);
+    if(ultHist) renderizar(ultHist, fimAtualizar);
   }
-  $("btn-atualizar").addEventListener("click", carregar);
+  /* dots enquanto verifica; o temporizador é só uma segurança caso uma sonda trave */
+  var atualizando=false, timerAtualizar=null;
+  function fimAtualizar(){
+    if(!atualizando) return; atualizando=false;
+    if(timerAtualizar){ clearTimeout(timerAtualizar); timerAtualizar=null; }
+    if(window.Loading) Loading.dotOff($("btn-atualizar"), "Atualizar");
+  }
+  $("btn-atualizar").addEventListener("click", function(){
+    if(atualizando) return;
+    atualizando=true;
+    if(window.Loading) Loading.dotOn($("btn-atualizar"), "Atualizando…");
+    timerAtualizar=setTimeout(fimAtualizar, 20000);
+    carregar();
+    if(!ultHist) fimAtualizar();
+  });
   window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/servidores/");
 })();

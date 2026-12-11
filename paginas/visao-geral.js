@@ -150,7 +150,7 @@
   function mostrarRecentes(hist){
     var A = window.ADMIN, el = $("recentes");
     var rec = hist.slice(0, TOP_N);
-    if(semDado(rec)){ el.innerHTML = '<p class="mut">Sem medições.</p>'; return; }
+    if(semDado(rec)){ el.innerHTML = '<p class="mut">Sem medições.</p>'; if(window.Loading) window.Loading.estado(el,"vazio",{texto:"Sem medições."}); return; }
 
     function c(v){ return ehNumero(v) ? A.fmt1(v) : "–"; }
     var h = '<table><thead><tr><th>Data</th><th class="num">Down</th><th class="num">Up</th><th class="num">Ping</th><th>Servidor</th></tr></thead><tbody>';
@@ -165,7 +165,7 @@
     var arr = Object.keys(mapa).map(function(k){ return [k, mapa[k]]; });
     arr.sort(function(a,b){ return b[1]-a[1]; });
     arr = arr.slice(0, TOP_N);
-    if(semDado(arr)){ el.innerHTML = '<p class="mut">Sem dados.</p>'; return; }
+    if(semDado(arr)){ el.innerHTML = '<p class="mut">Sem dados.</p>'; if(window.Loading) window.Loading.estado(el,"vazio",{texto:"Sem dados."}); return; }
 
     var tot = 0;
     arr.forEach(function(x){ tot += x[1]; });

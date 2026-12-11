@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: mensagens do formulário de suporte.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mensagens/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-geKJH2K26b7KFYLQdlDxouOudUTIkEiiUDzYeNAT+xQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-B2FZ4s5fv3MSy3jvSFry3YtciLTbZpB4GU+TLOsknH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -38,7 +38,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -58,6 +58,7 @@
     var lista=$("lista");
     if(!arr.length){
       lista.innerHTML='<p class="mut">Nenhuma mensagem ainda. As mensagens enviadas pelo formulário de suporte do site aparecem aqui.</p>';
+      if(window.Loading) Loading.estado(lista,"vazio",{texto:"Nenhuma mensagem ainda. As mensagens enviadas pelo formulário de suporte do site aparecem aqui."});
       return;
     }
     var h="";
@@ -83,12 +84,16 @@
     if(!b)return;
     var key=b.getAttribute("data-key"),acao=b.getAttribute("data-acao");
     var ref=firebase.database().ref("private/support/"+key);
+    var rotulo=b.textContent;
+    function restaurar(){ if(window.Loading) Loading.dotOff(b,rotulo); }
     if(acao==="excluir"){
       if(!confirm("Excluir esta mensagem?"))return;
-      ref.remove().catch(function(e){$("erro").textContent="Não foi possível excluir: "+(e&&e.message||e);});
+      if(window.Loading) Loading.dotOn(b,"Excluindo…");
+      ref.remove().then(restaurar).catch(function(e){ restaurar(); $("erro").textContent="Não foi possível excluir: "+(e&&e.message||e); });
       return;
     }
-    ref.update({status:acao}).catch(function(e){$("erro").textContent="Não foi possível atualizar: "+(e&&e.message||e);});
+    if(window.Loading) Loading.dotOn(b,"Salvando…");
+    ref.update({status:acao}).then(restaurar).catch(function(e){ restaurar(); $("erro").textContent="Não foi possível atualizar: "+(e&&e.message||e); });
   });
   function iniciarTempoReal(){
     $("erro").textContent="";
@@ -97,7 +102,14 @@
       renderizar(arr);
     });
   }
-  $("btn-atualizar").addEventListener("click",function(){if(ult)renderizar(ult);});
+  /* dots enquanto atualiza; o setTimeout só deixa os pontos pintarem na tela (a atualização é síncrona) */
+  $("btn-atualizar").addEventListener("click",function(){
+    var b=$("btn-atualizar");
+    if(window.Loading) Loading.dotOn(b,"Atualizando…");
+    setTimeout(function(){
+      try{ if(ult)renderizar(ult); }finally{ if(window.Loading) Loading.dotOff(b,"Atualizar"); }
+    },30);
+  });
   window.onAdminAuth=function(){iniciarTempoReal();};
   ADMIN.guard("/mensagens/");
 })();

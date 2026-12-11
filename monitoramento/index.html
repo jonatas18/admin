@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: monitoramento de SSL/TLS, disponibilidade, DNS e qualidade dos dados.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/monitoramento/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-WVgwZeNCwddZ8ICh/LMF80sBqnKioEB2dX6AG5lwVwU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://jonatasnapivosk.com.br https://admin.jonatasnapivosk.com.br https://crt.sh https://cloudflare-dns.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-66fQhFYKWWgtsC1OW87R0emJO0rhYNQUzo6u9zUdQQM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://jonatasnapivosk.com.br https://admin.jonatasnapivosk.com.br https://crt.sh https://cloudflare-dns.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -95,7 +95,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=15"></script>
+<script src="/admin.js?v=16"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -184,7 +184,7 @@
         .catch(function(){ estado.ssl[d]={st:"bad", det:"Não foi possível consultar o crt.sh."}; })
         .then(function(){
           feitos++;
-          if(feitos===DOMINIOS.length){ renderSSL(); atualizarAlerta(); }
+          if(feitos===DOMINIOS.length){ renderSSL(); atualizarAlerta(); secaoPronta(); }
         });
     });
   }
@@ -219,7 +219,7 @@
         estado.falhas[a.nome]=Date.now();
       }).then(function(){
         feitos++;
-        if(feitos===ALVOS.length){ renderDisp(); atualizarAlerta(); }
+        if(feitos===ALVOS.length){ renderDisp(); atualizarAlerta(); secaoPronta(); }
       });
     });
   }
@@ -255,7 +255,7 @@
         .catch(function(){ estado.dns[d]={st:"bad", ips:[], ms:null, det:"Não foi possível consultar o DNS."}; })
         .then(function(){
           feitos++;
-          if(feitos===DNS_DOMINIOS.length){ renderDNS(); atualizarAlerta(); }
+          if(feitos===DNS_DOMINIOS.length){ renderDNS(); atualizarAlerta(); secaoPronta(); }
         });
     });
   }
@@ -276,6 +276,7 @@
     var el=$("dq-body");
     if(dqSemDados && !estado.dq){
       el.innerHTML='<p class="mut">Não foi possível carregar as medições. Recarregue a página ou toque em "Verificar agora".</p>';
+      if(window.Loading) Loading.estado(el,"erro",{texto:"Não foi possível carregar as medições.",acao:"Tentar novamente",aoTentar:verificarTudo});
       $("dq-quando").textContent="";
       return;
     }
@@ -339,10 +340,26 @@
   }
 
   /* ---------- verificação geral ---------- */
+  /* dots enquanto verifica; terminam quando as 3 seções (SSL, disponibilidade, DNS) concluem */
+  var verifAtiva=false, timerVerif=null, verifSecoes=0;
+  function secaoPronta(){
+    verifSecoes++;
+    if(verifSecoes>=3) fimVerificar();
+  }
+  function fimVerificar(){
+    if(!verifAtiva) return; verifAtiva=false;
+    if(timerVerif){ clearTimeout(timerVerif); timerVerif=null; }
+    if(window.Loading) Loading.dotOff($("btn-verificar"), "Verificar agora");
+  }
   function verificarTudo(){
     $("alerta").className="alert";
     $("alerta").innerHTML="";
     $("erro").textContent="";
+    if(!verifAtiva){
+      verifAtiva=true; verifSecoes=0;
+      if(window.Loading) Loading.dotOn($("btn-verificar"), "Verificando…");
+      timerVerif=setTimeout(fimVerificar, 25000);
+    }
     checarSSL();
     checarDisp();
     checarDNS();

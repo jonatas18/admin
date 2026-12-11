@@ -163,6 +163,9 @@
       firebase.auth().onAuthStateChanged(function(user){
         if(user && user.email === OWNER_EMAIL){
           document.documentElement.classList.add("auth-ok");
+          /* fade-in do conteúdo quando a autenticação resolve */
+          var m = document.querySelector("main");
+          if(m) m.classList.add("ld-fade-in");
           var w = document.getElementById("who-name");
           if(w) w.textContent = "jonatasnapivosk";
           registrarPresencaAdmin();
