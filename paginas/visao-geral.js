@@ -227,6 +227,12 @@
       ultRes = research;
       renderizar();
     });
+    /* quantas pessoas estão no site agora (presença em tempo real) */
+    A.ouvirNo("private/presence", 500, function(pres){
+      var n = pres ? pres.length : 0;
+      texto("k-online", A.fmtInt(n));
+      texto("k-online-d", n === 0 ? "Ninguém no site agora" : (n === 1 ? "1 pessoa no site agora" : n + " pessoas no site agora"));
+    });
     verificarServidores();
   }
 
