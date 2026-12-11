@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protocolo — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: protocolo de atendimento às mensagens do suporte.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/protocolo/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-/G20HUNxGL0PQEbqQ1zHg7mUDRxsOBb5wwspWw0okvQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css?v=13">
+</head>
+<body>
+<header class="appbar" id="appbar"></header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Protocolo de Atendimento</h1><div class="sub">Como responder às mensagens do formulário de suporte: classificar, responder, marcar e encerrar — sem deixar nenhuma sem desfecho.</div></div>
+      <div><a class="btn" href="/mensagens/">Ir para Mensagens</a></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="card">
+      <h2>Como o canal funciona</h2>
+      <p>O visitante não vê nenhum e-mail no site. Ele preenche o formulário com nome, e-mail, assunto e a mensagem, e o envio fica gravado no banco de dados. Cada mensagem chega ao Admin com o status <b>novo</b> e é respondida por você, por e-mail, a partir do painel. O formulário já pede ao visitante: <i>“Descreva o que aconteceu, em qual aparelho e navegador. Se for sobre um teste, informe a data e a hora aproximadas. Sua mensagem será respondida assim que possível.”</i> Se essas informações não vierem, peça-as com o Modelo 1.</p>
+      <p><b>Regra de ouro:</b> nenhuma mensagem sai da fila sem desfecho — resposta enviada e status atualizado no Admin. Mensagem lida não é mensagem resolvida.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>O fluxo em cinco passos</h2>
+      <ol>
+        <li><b>Abrir.</b> Entre em Admin &gt; Mensagens e abra a mensagem mais antiga com status novo, salvo os casos urgentes da tabela de prazos.</li>
+        <li><b>Ler e classificar.</b> Leia a mensagem inteira e classifique pelo tipo e pela urgência. Marcar como lida só indica que você já viu — não que respondeu.</li>
+        <li><b>Responder.</b> Toque em <b>Responder</b>. O Gmail abre com o e-mail do visitante e o assunto “Re: …” preenchidos. Escreva a resposta — ou adapte um modelo abaixo — e envie.</li>
+        <li><b>Marcar como respondida.</b> De volta ao Admin, toque em <b>Marcar como respondida</b>. O status fica verde e a mensagem sai da pendência — logo após enviar, não depois.</li>
+        <li><b>Encerrar ou excluir.</b> Mensagem respondida fica guardada como histórico. Exclua só spam, testes e duplicadas — ou a pedido do visitante.</li>
+      </ol>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Classifique antes de responder</h2>
+      <p class="hint">A classificação define a ordem da fila. Primeiro resolva o que impede o visitante de usar o site ou envolve os dados dele; dúvidas e sugestões entram na sequência, da mais antiga para a mais nova.</p>
+      <table><tbody>
+        <tr><th>Privacidade e dados</th><td>Pedido de exclusão ou correção de dados, dúvida sobre o que o site guarda, registro que o visitante não reconhece.</td><td><b>No mesmo dia</b></td></tr>
+        <tr><th>Erro no site ou no teste</th><td>Teste que não roda, não salva ou mostra resultado errado; página quebrada; servidor indisponível.</td><td><b>No mesmo dia — ao menos a primeira resposta</b></td></tr>
+        <tr><th>Dúvida sobre um teste</th><td>Pergunta sobre um resultado, sobre download, upload, latência ou sobre as estatísticas e medições públicas.</td><td><b>Até 2 dias úteis</b></td></tr>
+        <tr><th>Dúvida geral</th><td>Pergunta sobre o site, as páginas de metodologia, provedores ou servidores.</td><td><b>Até 2 dias úteis</b></td></tr>
+        <tr><th>Sugestão ou elogio</th><td>Ideia de melhoria, pedido de recurso, agradecimento.</td><td><b>Até 5 dias úteis</b></td></tr>
+        <tr><th>Spam ou teste</th><td>Propaganda, link solto, texto sem sentido, mensagem que você mesmo enviou para testar.</td><td><b>Sem resposta — excluir</b></td></tr>
+      </tbody></table>
+      <p style="margin-top:12px"><b>Não deu para resolver na hora?</b> Responda mesmo assim dentro da meta, dizendo que está verificando e o que falta. Silêncio passa a impressão de que a mensagem se perdeu; uma resposta curta mantém a confiança enquanto você investiga.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Tom e regras de escrita</h2>
+      <ul>
+        <li><b>Curto e direto.</b> Responda ao que foi perguntado, em parágrafos curtos. Se a resposta passar de cinco ou seis linhas, provavelmente há detalhe que o visitante não pediu.</li>
+        <li><b>Acolhedor, sem formalidade excessiva.</b> Comece pelo nome da pessoa (“Olá, [nome]”) e termine deixando a porta aberta (“Se voltar a acontecer, me avise por aqui”).</li>
+        <li><b>Português claro.</b> Evite termos técnicos sem explicação. Quando precisar citar um termo — latência, jitter, perda de pacotes — explique em poucas palavras na mesma frase.</li>
+        <li><b>Nunca prometa o que o site não garante.</b> Não prometa prazo de correção, resultado de medição nem que um dado será público ou apagado antes de confirmar que é possível.</li>
+        <li><b>Um assunto por resposta.</b> Se o visitante misturar dois temas, responda aos dois em tópicos separados, na ordem em que ele apresentou.</li>
+        <li><b>Confira antes de enviar.</b> Nome da pessoa, datas e números citados. Um resultado ou uma data errados custam mais confiança do que a demora da resposta.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Modelos de resposta</h2>
+      <p class="hint">Adapte o modelo ao caso: troque os trechos entre colchetes, apague o que não se aplica e ajuste a primeira frase à mensagem que você recebeu. Modelo enviado sem adaptação soa automático — e o visitante percebe.</p>
+      <h3>Modelo 1 — Pedir mais informações</h3>
+      <p class="mut">Quando faltam aparelho, navegador ou a data e a hora do teste.</p>
+      <p>Olá, [nome], obrigado pela mensagem. Para eu verificar o que aconteceu, me conte mais duas coisas: qual aparelho e navegador você estava usando e, se foi durante um teste, a data e a hora aproximadas. Com isso, localizo o registro e te respondo em seguida. Obrigado por avisar.</p>
+      <h3>Modelo 2 — Problema resolvido</h3>
+      <p class="mut">Quando o erro relatado já foi corrigido no site.</p>
+      <p>Olá, [nome], obrigado por avisar. O problema que você relatou — [descrever em uma frase] — já foi corrigido e o site está atualizado. Recarregue a página e tente de novo; aqui já voltou ao normal. Se acontecer novamente, me avise por aqui informando a data e a hora, que eu verifico na hora.</p>
+      <h3>Modelo 3 — Em verificação</h3>
+      <p class="mut">Quando você ainda não sabe a causa ou a correção depende de investigação.</p>
+      <p>Olá, [nome], obrigado pela mensagem. Registrei o que você relatou — [descrever em uma frase] — e estou verificando. Ainda não tenho a causa, então não vou te passar uma previsão que eu não possa cumprir. Assim que eu tiver uma resposta, te escrevo neste mesmo e-mail. Se tiver mais algum detalhe — aparelho, navegador, data e hora — pode responder por aqui, que ajuda na verificação.</p>
+      <h3>Modelo 4 — Dúvida sobre um teste</h3>
+      <p class="mut">Quando a pergunta é sobre um resultado ou uma medição.</p>
+      <p>Olá, [nome], obrigado pela mensagem. Sobre a sua dúvida: [responder em duas ou três frases, com os números certos]. Vale lembrar que cada teste mede a conexão naquele momento — aparelho, rede e distância do servidor influenciam o resultado, por isso testes em horários diferentes podem variar. Se quiser, faça um novo teste e compare. Continuando a dúvida, é só responder por aqui.</p>
+      <h3>Modelo 5 — Sugestão recebida</h3>
+      <p class="mut">Sem prometer que a ideia será implementada.</p>
+      <p>Olá, [nome], obrigado pela sugestão. Anotei a sua ideia — [repetir a ideia em uma frase, com as suas palavras]. Ela entra na lista do que avaliar para o site. Não consigo prometer prazo nem garantir que será feita, mas sugestões de quem usa o teste são justamente o que orienta as próximas melhorias. Valeu por escrever.</p>
+      <h3>Modelo 6 — Privacidade e exclusão de dados</h3>
+      <p class="mut">Quando o visitante pede exclusão ou pergunta o que o site guarda.</p>
+      <p>Olá, [nome], obrigado pela mensagem. Sobre os seus dados: esta mensagem fica guardada apenas para que eu possa responder e manter o histórico do atendimento, e o seu e-mail não é publicado no site. [Se pediu exclusão:] Vou excluir o registro que você indicou e te confirmo por aqui assim que estiver feito. Se quiser saber mais sobre o que o site coleta e o que é público, a página Sobre e a Política de Privacidade explicam em detalhes.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Status no Admin: o que cada um significa</h2>
+      <table><tbody>
+        <tr><th>Novo</th><td>Status com que toda mensagem chega. Enquanto estiver assim, ela ainda não foi nem lida — é a sua fila de pendências.</td></tr>
+        <tr><th>Marcar como lida</th><td>Você abriu e leu, mas ainda vai responder — por exemplo, está verificando um problema antes de escrever. Lida não encerra nada.</td></tr>
+        <tr><th>Marcar como respondida</th><td>Logo depois de enviar a resposta pelo botão Responder. O status fica verde: é o sinal de que aquele atendimento terminou — ou de que você respondeu pedindo mais informações e a bola está com o visitante.</td></tr>
+        <tr><th>Excluir</th><td>Só spam, testes, duplicadas e registros que o visitante pediu para apagar. Mensagem de atendimento de verdade fica como histórico.</td></tr>
+        <tr><th>Visitante respondeu de novo?</th><td>A conversa continua no mesmo fio de e-mail do Gmail. Quando a nova dúvida estiver resolvida, confira se a mensagem no Admin segue marcada como respondida — ela representa o atendimento inteiro, não uma única resposta.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Privacidade e segurança no atendimento</h2>
+      <ul>
+        <li><b>Seu e-mail fica fora do site.</b> Ele não aparece em nenhuma página nem no formulário. O visitante só vê o seu endereço na resposta que recebe, porque ela sai do seu Gmail — isso é normal e esperado.</li>
+        <li><b>Os dados do visitante servem só para responder.</b> Nome e e-mail de quem escreveu não são publicados, compartilhados nem usados para outra finalidade além daquele atendimento.</li>
+        <li><b>Nunca peça senha, código ou dado de acesso.</b> Nenhum atendimento do site precisa disso. Se uma mensagem pedir que você clique em um link ou informe um código, trate como suspeita: não clique, não responda e exclua.</li>
+        <li><b>Não confirme dados de terceiros.</b> Se alguém perguntar sobre o teste, o registro ou o e-mail de outra pessoa, responda apenas sobre o que é público no site.</li>
+        <li><b>Acesso ao Admin é só seu.</b> As mensagens ficam em área privada, atrás do seu login. Não encaminhe capturas da página de Mensagens com e-mails de visitantes para terceiros.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Checklist rápido</h2>
+      <p class="hint">Para cada mensagem, na ordem:</p>
+      <ol>
+        <li>Abri a mensagem mais antiga com status <b>novo</b> (ou a urgente do dia).</li>
+        <li>Li a mensagem inteira e classifiquei: privacidade, erro, dúvida sobre teste, dúvida geral, sugestão ou spam.</li>
+        <li>Spam, teste ou duplicada? Excluí sem responder e passei para a próxima.</li>
+        <li>Faltam aparelho, navegador ou data e hora? Respondi com o Modelo 1 pedindo as informações.</li>
+        <li>Respondi pelo botão <b>Responder</b>, adaptando o modelo ao caso e conferindo nome, datas e números.</li>
+        <li>Voltei ao Admin e marquei como <b>respondida</b> logo após o envio.</li>
+        <li>Problema ainda em aberto? Registrei o que falta verificar — e a resposta enviada já avisou o visitante (Modelo 3).</li>
+      </ol>
+      <p><b>Rotina sugerida:</b> uma passada por dia na página Mensagens resolve a fila enquanto ela é pequena. Privacidade e erro no site não esperam a rotina: são do mesmo dia.</p>
+      <p class="mut">Documento interno de uso do dono do site jonatasnapivosk.com.br — plataforma independente de medição e análise estatística da qualidade da internet. Versão de 10 de dezembro de 2026.</p>
+    </div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js?v=12"></script>
+<script>
+(function(){
+  ADMIN.guard("/protocolo/");
+})();
+</script>
+</body>
+</html>
