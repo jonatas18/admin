@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: mapa e detalhes dos testes de velocidade.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mapas/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-vt1gkoHsuk0albo0e9ghtyRD2zo2eCfvsZwhnLI5Edg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-+90IMtzv9cWmxaWvvPsPvIupDAPNM4VuwHWcoh/pq5U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -30,38 +30,7 @@
 .stat{background:var(--panel);border:1px solid var(--edge2);border-radius:12px;padding:10px 14px;min-width:120px}
 .stat span{display:block;color:var(--muted);font-size:.74rem}
 .stat b{display:block;font-size:1.2rem;margin-top:2px}
-#map{position:relative;height:340px;border-radius:12px;border:1px solid var(--line);background:#0b121b;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:1}
-#map:active{cursor:grabbing}
-#map>svg{display:block;width:100%;height:100%}
-#map .grat path{fill:none;stroke:#16222f;stroke-width:.6;vector-effect:non-scaling-stroke}
-#map .land path,#map .sea path{stroke:#2e465f;stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#map .land path{fill:#18283a}
-#map .sea path{fill:#0b121b}
-#map .mk{cursor:pointer;outline:none}
-#map .mk .hit{fill:transparent}
-#map .mk .dot{fill:var(--dl);fill-opacity:.9;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
-#map .mk:hover .dot{fill:#7dd3fc}
-#map .mk:focus-visible .dot{stroke:#fbbf24;stroke-width:3}
-.mc{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.mc button{width:36px;height:36px;padding:0;font-size:1.15rem;font-weight:600;line-height:1;background:#0f1722e6;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
-.mc button:hover{background:#1a2738}
-#map .mk .cnt{fill:#04121f;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .hist.reg li{grid-template-columns:1.8fr .5fr .9fr .9fr .8fr}
-.hist li[data-g]{cursor:pointer}
-.hist li[data-g]:hover{background:#ffffff06}
-.hist li[data-g]:focus-visible{outline:2px solid var(--dl);outline-offset:-2px}
-#map .bord path{fill:none;stroke:#3b5877;stroke-width:.6;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
-#map .lbl text{pointer-events:none;font-weight:600;paint-order:stroke;stroke:#0b121b;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke;font-family:inherit}
-#map .ct{fill:#6a86a3;text-anchor:middle;dominant-baseline:central;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
-#map .cy{fill:#a9bdd1;dominant-baseline:central;font-weight:500}
-#map .cd{fill:#8aa0b6}
-#map .st path{fill:none;stroke:#34506d;stroke-width:.6;stroke-dasharray:1.5 2;vector-effect:non-scaling-stroke}
-#map .uf{fill:#5f7b97;text-anchor:middle;dominant-baseline:central;opacity:.9}
-.pop{position:absolute;z-index:3;width:max-content;max-width:min(270px,calc(100% - 12px));background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.78rem;line-height:1.5;box-shadow:0 10px 26px #000a;cursor:default}
-.pop[hidden]{display:none}
-.pop i{color:var(--muted)}
-.pop .x{position:absolute;top:2px;right:2px;width:30px;height:30px;padding:0;background:transparent;color:var(--muted);font-size:1.2rem;border-radius:8px}
-.pop .more{margin-top:8px;padding:8px 12px;font-size:.8rem;border-radius:8px}
 .hist{list-style:none;margin:0;padding:0;font-size:.9rem}
 .hist li{display:grid;grid-template-columns:1.05fr .65fr .65fr .55fr .35fr .8fr .95fr .8fr .65fr .7fr;gap:8px;padding:10px 0;border-top:1px solid var(--edge2);font-variant-numeric:tabular-nums}
 .hist li:first-child{border-top:0}
@@ -116,7 +85,6 @@ button.chip:hover{background:#1a2738}
 button.ghost.out{width:100%;min-height:44px}
 button.ghost{min-height:44px}
 .foot a{padding:10px 4px}
-.mc button{width:40px;height:40px}
 .sum{max-height:100%}
 .sumgrid b{word-break:normal;overflow-wrap:anywhere}
 
@@ -135,7 +103,6 @@ button.ghost{min-height:44px}
   .stat{min-width:0;padding:8px 10px}
   .stat span{font-size:.7rem}
   .stat b{font-size:.98rem;overflow-wrap:anywhere}
-  #map{height:clamp(280px,52vh,480px);height:clamp(280px,52dvh,480px)}
   .note{font-size:.78rem}
 
   .hist .h{display:none}
@@ -144,7 +111,7 @@ button.ghost{min-height:44px}
   .hist li span{display:block;white-space:normal;overflow-wrap:anywhere}
   .hist li span::before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem}
 
-  .hist.reg li,.hist.reg li[data-g]{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:12px;margin:0 0 10px;font-size:.88rem}
+  .hist.reg li{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:12px;margin:0 0 10px;font-size:.88rem}
   .hist.reg li.empty{display:block}
   .hist.reg li span:first-child{grid-column:1/3;font-weight:600;font-size:.95rem}
   .hist.reg li span:first-child::before{content:none}
@@ -164,7 +131,7 @@ button.ghost{min-height:44px}
   .sumgrid{grid-template-columns:1fr}
   .stat b{font-size:.9rem}
   .hist li[data-i]{grid-template-columns:1fr}
-  .hist.reg li,.hist.reg li[data-g]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hist.reg li{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hist.reg li span:first-child{grid-column:1/-1}
   .hist.reg li span:nth-child(2){text-align:left}
 }
@@ -269,10 +236,7 @@ button.ghost{min-height:44px}
         <div class="stat"><span>Países</span><b id="statcountries">–</b></div>
         <div class="stat"><span>Regiões</span><b id="statregions">–</b></div>
       </div>
-      <div id="worldMapWrap">
-      <div id="map"><div class="sk sk-map" id="map-sk"></div><div class="mc"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Enquadrar todos os testes">⤢</button></div><div class="pop" id="pop" hidden></div></div>
-      <p class="note" style="margin-top:10px">Arraste para mover, use + / − (ou a roda e a pinça) para o zoom e toque em um marcador para ver as médias da região. O número no marcador é a quantidade de testes.</p>
-      </div>
+      <p class="note" id="nonBrNote" hidden>O mapa cobre o Brasil. Abaixo, os testes deste país.</p>
     </section>
 <div id="brWrap" hidden>
   <div class="br-steps" id="brSteps" role="group" aria-label="Métrica do mapa do Brasil">
@@ -371,7 +335,7 @@ button.ghost{min-height:44px}
     <section class="panel">
       <p class="title"><span>Por região</span><span id="rcount"></span></p>
       <ul class="hist reg" id="reg"></ul>
-      <p class="note">Médias por região. Toque em uma linha para ver a região no mapa.</p>
+      <p class="note">Médias por região.</p>
     </section>
     <section class="panel">
       <p class="title"><span>Todos os testes</span><span id="count"></span></p>
@@ -410,7 +374,7 @@ function showDash(){
   $("dash").hidden=false;
 }
 window.onAdminAuth=function(user){
-  showDash();initMap();renderAll();loadResearch();detectarPais();
+  showDash();renderAll();loadResearch();detectarPais();
 };
 ADMIN.guard("/mapas/");
 function normResearch(list){
@@ -486,7 +450,7 @@ function syncCountrySelect(){var sel=$("paisSel");if(sel)sel.value=paisSel;}
 function setPais(cc,manual){
   if(manual)paisManual=true;
   paisSel=cc||"";
-  mapFitted=false;closePop();brSelUF=null;
+  brSelUF=null;
   renderAll();
 }
 function renderAll(){
@@ -494,7 +458,7 @@ function renderAll(){
   buildCountryOptions();
   var br=paisSel==="BR";
   $("brWrap").hidden=!br;
-  $("worldMapWrap").hidden=br;
+  $("nonBrNote").hidden=br;
   if(br)renderBrasil();
   renderResearch();
 }
@@ -659,171 +623,6 @@ function brRenderRegioes(){
     return '<div class="br-regiao"><b>'+reg+'</b><span class="rv">'+brF(g.avgD,"d")+' Mbps</span><span>Download médio · '+g.n.toLocaleString("pt-BR")+' testes · ping '+brF(g.avgP,"p")+' ms</span><span>'+(conf?"":"Amostra insuficiente (mínimo de "+MIN_REGIAO+" testes)")+'</span></div>';
   }).join("");
 }
-const LAND=[
-"-168 66 -162 70 -156 71.3 -141 69.6 -128 70 -115 68.5 -95 68 -90 69 -82 69.5 -81 66 -88 64 -94 61 -94 58.5 -88 56.5 -82 55 -79 52 -79 55 -77 60 -70 61 -65 60 -61 56 -56 52 -60 50 -66 50 -65 48.5 -61 46 -66 44.5 -70 43 -70 41.7 -74 40.5 -76 37 -76 35 -81 31.5 -80 27 -80.2 25.2 -82 26.5 -83 29.5 -86 30.3 -89 30.2 -91 29.2 -94 29.5 -97 27.8 -97.5 25 -97.8 22 -96 19 -94.5 18.2 -91 18.7 -90.5 21 -87 21.5 -88 18 -88.2 15.8 -84 15.8 -83.2 14 -83.6 11 -81.5 9 -79.5 9.6 -77.5 8.7 -78.2 7.7 -80 7.2 -83 8 -85.7 10 -87.7 13 -91.5 14 -94.5 16.2 -97 15.8 -101 17.3 -105.5 20 -105.7 22.8 -108.5 25.5 -112 29 -114.5 31.7 -115 30 -112.5 26.5 -109.8 23 -112 25 -114.8 28.5 -116.6 31.5 -118.5 34 -120.6 34.6 -122.5 37.5 -124.2 40.5 -124 46 -124.7 48.4 -123 49 -127 51 -130 54.5 -134 58 -140 59.8 -147 61 -152 59.3 -155 57.5 -162 55 -165 54.5 -160 58.5 -162 60.5 -165 62 -161 64.5 -168 65.5",
-"-77.3 8.7 -72 12 -68 10.6 -62 10.7 -60 8.5 -57 6 -52 5 -50 1.5 -50 -0.5 -44 -2.5 -39 -3.5 -35 -5.5 -35 -9 -38.5 -13.5 -39 -17.5 -41 -22 -45 -23.5 -48.5 -26 -48.8 -28.5 -52.5 -33.5 -55 -35 -57.5 -36 -57 -38 -62 -39 -65 -41 -63.5 -42.7 -65.5 -45 -67.5 -46.5 -66 -48 -69 -51 -68.5 -52.5 -68 -54.8 -72 -53.5 -75 -50 -75.5 -46 -73.7 -42 -73.5 -37 -71.5 -32 -71.5 -28 -70.3 -18.5 -75 -15.5 -79 -8 -81 -5 -80 -2 -80.5 0 -78.8 1.8 -77.5 4 -77.5 6",
-"-9 43.2 -1.8 43.4 -1.2 46 -4.5 48.4 -1.5 49.7 1.5 50.9 4.5 52.8 8.5 53.7 8.5 57 10.5 57.7 10.2 55.5 11 54 12.5 54.2 14 54 18 54.8 21 55.2 21 57 24 57.3 23.5 59.2 28 59.8 30 60 23 60 21.5 61 21.5 63 25 65.2 22 65.5 17.5 62.5 17 60.5 18.5 59.5 16.5 57 14 55.5 12.8 56 11.5 58.2 10.5 59.5 7 58 5 59 5 62 10 64 14 67.5 18 69.7 25 71 31 70.3 33 69.4 41 67 44 66.5 44 68.5 50 68 55 68.5 60 69 68 69 66 71 72 72.8 80 73 87 75 100 77.5 105 77.5 112 76 113 73.7 128 72.5 140 72.5 150 71.5 160 69.7 170 70 180 69 180 66 177 62.5 170 60 163 60 162.5 57.5 158 54 156.7 51 155.5 55.5 155.5 59 151 59.3 143 59.3 137 54.5 141 53 140.5 48.5 135 43.5 131.5 42.8 129.7 41 129.5 37 126.5 34.5 126 37.2 124.5 39.7 121.5 39 122.2 40.5 118 39 119 37.2 122.5 37 120.5 35 121.8 31.8 122 29.5 120 26 117 23.5 113.5 22 110.5 21 108.5 21.6 106.5 19 108.8 15.5 109 12 106.5 10.2 105 8.7 104.8 10.5 103 11 101 12.7 99.5 9.5 100.3 6.5 103.5 4 103.5 1.4 101.3 3 100.2 5.5 98.3 8 98.5 12 97.5 16.5 94.5 16 94.3 19 92.3 21.2 91.5 22.7 89 21.8 87 21.5 86.5 19.8 84.5 18 82.2 16.5 80.2 15.5 80.2 12.5 79.8 10.3 78 8.5 77 8.1 75.5 11.5 74.5 14.5 73.2 17.5 72.8 20.8 70 20.8 69 22.5 70.5 23.3 68.5 23.5 66.5 25.3 61.5 25.2 57.3 25.7 56.5 27 54 26.7 51.5 27.9 50 30 48.5 29.9 48.5 28 50 26.5 50.8 25 51.5 24.3 54 24.2 56 26 56.4 24.5 58.5 23.5 59.8 22.5 57.5 19 55 17 52 16 49 14.2 45 12.8 43.2 12.7 42.8 15 42.7 16.5 39.3 21 37.2 24.8 35 28 34.9 29.6 35 32.5 35.8 34.5 36 36.7 34 36.2 32 36.1 30.5 36.6 28 36.7 27.2 37.5 26.3 39.3 26.2 40.8 24 40.3 23.5 38.3 23 36.5 21.5 36.8 21 38.5 19.5 40 19.5 42 15.5 44.5 13.5 45.7 12.4 44.4 14 42.3 16 41.8 18.5 40.2 16.5 38.8 15.7 38 15.8 40 14 40.8 12 41.5 10.5 43 8.8 44.4 7 43.7 4.5 43.4 3.2 43 3.2 42.4 0.8 41 -0.3 39.5 0 38.7 -1.5 37.3 -4.5 36.7 -5.6 36 -7 37.2 -9 37 -9.3 38.7 -8.8 41.5",
-"-5.9 35.8 -2 35.1 3 36.8 10 37.3 11 35 10.2 33.8 11.5 33.2 15.3 32.3 20 30.9 20 32.5 22.5 32.9 25 31.8 29 30.9 32.3 31.3 34.2 31.3 34.9 29.6 32.6 29.9 32.5 28 34 26 35.5 23.5 37.2 21 37.5 18 39.5 15.5 41.5 13.5 43.2 12.7 44 10.4 51.2 11.8 50.8 10.4 49.5 6 46 2.5 42 -1 40.5 -2.5 39 -6 39.5 -10 40.5 -14.5 35.5 -18.5 35 -21.5 35.5 -24 32.8 -26 32.8 -28.5 31 -30 28 -33 25.5 -34 22 -34.2 19.5 -34.8 18.4 -34 18 -31 15.2 -27 14.5 -22.5 11.8 -17.2 13.5 -12 12.2 -6 9 -1 9.5 3.8 6 4.3 4 6.4 1 6 -2 4.8 -5 5.2 -8 4.5 -13 8 -15 11 -17.2 14.7 -16.5 19.5 -16 22.5 -13 27.5 -10 29.5 -9.8 31 -8.5 33.2 -6.5 34.5",
-"-73 78.5 -60 82 -30 83.5 -18 81 -20 75 -22 70.5 -32 68 -40 65 -43 60 -48 61 -52 65 -54 69.5 -58 75.5 -68 76.5",
-"113.5 -22 114.5 -26 115 -33.5 118 -35 123.5 -34 128 -32 131 -31.5 135 -34.8 137.5 -33 138 -35.5 140 -38 144.5 -38.2 147 -38.8 150 -37.4 150.5 -35 153 -31 153.5 -28 152.8 -25 150 -22.5 146.5 -19 145.5 -15 143.5 -14 142.5 -10.7 141.5 -13 141 -17 139 -17.5 136 -15 137 -12 135 -12 132 -11.3 130 -12.5 129.5 -15 126 -14 123 -17 121 -19 116 -20.5",
-"144.7 -40.8 148.3 -41 148 -43.2 146 -43.6",
-"172.7 -34.5 175.5 -37 178.5 -37.7 177 -39.5 175 -41.5 174.8 -39.5 173.8 -39.2 174.5 -37",
-"172.7 -40.5 174.3 -41.7 173 -43.5 171 -44.5 169 -46.5 166.5 -46 168 -44 170.5 -42.5",
-"49.3 -12 50.5 -15.5 49.5 -18 47.5 -24.5 45 -25.5 43.5 -22 44.3 -16.5 47 -15",
-"95.3 5.6 98.5 3.8 103.5 -0.5 106 -3 105.8 -5.9 102 -4 98.5 0.5",
-"105.2 -6.8 108 -6.3 111 -6.5 114.5 -7.7 114.5 -8.7 108 -7.8",
-"109 1.5 111 1.8 113 3.2 115 5 117 7 119 5 117.5 1 118.5 -1 116.5 -3.8 114 -3.5 111.5 -3 110 -1.8",
-"119.5 -5.5 121.5 -4 122.5 -4.5 121.5 -1 124.8 1.5 120 1 119 -1",
-"131 -0.8 135 -3.3 138 -1.7 141 -2.6 145 -4.5 147.5 -6 150.5 -10.5 147 -10 143.5 -8.5 141 -9 138 -8.3 137.5 -5 134 -4",
-"120.5 18.5 122.2 18.5 122 16 124 13 122 13.8 120.6 14.5 120 16.3",
-"122 7 124 8.5 126.5 7.5 125.5 5.8 123 7.2",
-"130.9 34 132 35.5 135.5 35.7 137 37 139.5 38.5 140 41 141.5 41.3 141.8 39 140.8 36 139.8 35 137.3 34.6 135.2 33.5 133 34",
-"140 41.5 140.5 43.3 141.5 45.4 145.5 43.3 143.2 42 141.5 42.5",
-"129.7 33 131.7 33.8 131.2 31.2 130.2 31.3",
-"-5.7 50 1.4 51.2 1.7 52.7 0 53.6 -1.7 55.5 -2 57.5 -3.5 58.6 -5 58.5 -6 56.5 -5 55 -3 54.7 -3.2 53.4 -4.5 53.3 -5 51.8 -3 51.4",
-"-10 51.7 -6 52.2 -6 54.2 -5.5 55 -8 55.3 -10 54",
-"-24 65.5 -22 66.4 -16 66.5 -13.5 65 -18 63.4 -22.5 63.8",
-"79.8 9.5 81.8 7.5 81.2 6 80 6",
-"120.2 23 121.5 25.2 122 24.5 120.8 22",
-"-85 22 -82 23.1 -77 21.5 -74.2 20.2 -77.5 19.9 -82 22",
-"-74.4 18.4 -72 19.9 -68.4 18.6 -71.5 17.8",
-"-59 47.6 -55 51.5 -52.8 47 -55.5 46.8",
-"142 46 143.2 49 143 53.5 142 54",
-"52 71 57 70.7 68 76.5 60 76.5",
-"-80 63.5 -65 62 -62 66.5 -68 70 -80 73.5 -90 73 -75 69",
-"-118 71 -105 73 -100 69.5 -114 68.7",
-"-90 77 -75 78.5 -62 82 -90 82 -95 80",
-"-180 68.8 -175 67.5 -170 66 -170 65.6 -180 65.5",
-"12.4 38.1 15.6 38.3 15.1 36.7 12.5 37.7",
-"8.2 41 9.7 41.1 9.6 39.2 8.5 39",
-"8.6 42.4 9.5 43 9.5 41.5 9 41.4",
-"23.5 35.5 26.3 35.3 24 35.1",
-"32.3 35 34.5 35.6 33.3 34.7",
-"108.7 19.6 110.5 20.1 111 19.7 109.5 18.2",
-"132.5 33.9 134.5 34.2 134 33.2 132.8 32.9",
-"-78.3 18.4 -76.3 18.2 -77.5 17.8",
-"-67.2 18.5 -65.7 18.4 -66.5 17.9",
-"-156 20 -155 19.7 -155.8 18.9",
-"124 -9.3 127 -8.4 125 -9.5",
-"11 78.7 20 80.2 27 79 17 76.8",
-"-69.5 -52.7 -65.2 -54.8 -68.5 -54.9 -71 -54",
-"11.2 55.8 12.6 55.7 12 55.1"
-];
-const SEAS=[
-"28 41.2 28.5 43.5 30 45.5 33 46 35 45 37 44.7 38 47 41 41.7 41.5 41.5 37 41 33 42 29 41.2",
-"47 44 49 46.5 53 45.5 51 42 53 40 54 37 51 36.7 49 38 49 40.5 47.5 42.5",
-"-92 46.7 -85 47.7 -84.5 46.5 -88 46.9",
-"-87.8 42 -87.5 45.7 -85.5 45.5 -86.5 42",
-"-84.5 45.9 -80 44.5 -82 43.2 -83.5 44",
-"-83.4 41.7 -79 42.8 -80 42.5",
-"31.8 -0.3 33.8 0.2 33.9 -2.4 32 -2.7"
-];
-const BORD=[
-"-123 49 -95 49 -89.5 48 -84.5 46.5 -82.5 45.3 -83 42 -79 43.2 -76 44 -74.7 45 -71.5 45 -70.5 46.5 -69 47.4 -67.8 47 -67.8 45.7 -67 44.8",
-"-141 69.6 -141 60.3",
-"-117.1 32.5 -114.8 32.5 -111 31.3 -108.2 31.3 -108.2 31.8 -106.5 31.8 -104.5 29.6 -103 29 -101.4 29.8 -99.5 27.5 -97.2 25.9",
-"-92.2 14.5 -91.5 17.2 -90.4 17.8 -89.2 17.8 -88.3 18.5",
-"-51.6 4.2 -54.5 2.3 -56 1.8 -59.8 1.4 -60 5.2 -61.4 4.5 -64 4 -67 1.7 -69.5 1.7 -70 -0.2 -69.4 -1.1 -70 -4.2 -72.5 -7.4 -73.7 -7.3 -73.2 -9.4 -72 -10.1 -70.6 -11 -68.8 -11 -66.5 -9.8 -65.3 -9.8 -60.4 -13.3 -60.1 -16.3 -58.3 -16.3 -58.2 -20 -57.8 -22.1 -55.7 -22.3 -54.6 -24 -54.2 -25.6 -53.6 -27.2 -57.6 -30.2 -57.8 -30.4 -53.4 -33.7",
-"-69.5 -17.5 -68.5 -22 -67 -23 -68.5 -26 -70 -30 -70.5 -33 -71 -38 -71.7 -42 -72 -46 -72.5 -50 -69 -52.1",
-"-69.5 -11 -69 -15 -69.5 -17.5",
-"-67 -22.8 -64.5 -22 -62.6 -22.2 -60 -24.2 -57.6 -25.3 -54.6 -25.6",
-"-72.4 11.1 -72 7 -70 6.9 -67.5 6.2 -67.8 4.5 -67 1.7",
-"-78.8 1.4 -77 0.3 -75.5 -0.2 -73.2 -2.4 -70 -4.2",
-"-80.3 -3.4 -78.5 -4.5 -76 -2.5",
-"-1.8 43.4 -0.2 42.8 3.2 42.4",
-"-8.9 42.1 -6.2 41.6 -7 39 -7.4 37.2",
-"2.5 51.1 4.8 50 6.2 49.5 8.2 49 7.6 47.6 6.1 46.2 7.1 45.9 6.8 44.2",
-"7 45.9 10.4 46.6 13.7 46.5",
-"14.2 53.9 14.7 52.5 14.8 51 12.1 50.3 13.8 48.8 12.8 47.7 10.4 47.5 9.5 47.6 7.6 47.6",
-"7.1 53.3 6.9 51.9 6.1 51 6 50.2",
-"28 59.4 28 56 31 55 32.5 52.5 35 51 38 50.2 40 49.5 40 47.5 38.5 47.1",
-"40 48 46 50.5 48.5 50 51 51.5 55 50.8 61 51.3 61 53.3 69 55.4 73 54 77 53.3 80 51 83 51 87.3 49.1",
-"87.3 49.1 85 47 83 47 82 45.3 80.4 44.9 80 42.2 75 40.5",
-"87.3 49.1 90.5 50.2 98 52 100 51.5 106 50.3 110 49.2 116 49.9 117.8 49.5 119 46.7 116 45 112 43.6 111 42 105 41.6 97 42.8 95 44.3 91 45.2 90.5 47.4 87.8 49",
-"117.8 49.5 119.7 52.7 123 53.5 126 52.5 127.5 49.8 130.7 48.8 134.7 48.3 133 45 131 45 131.2 42.8",
-"74.5 37 78.5 35.5 79 33 80.2 30.8 81.5 30.2 84 28.5 88 27.8 92 27.8 97 28.3",
-"74.5 37 75.8 34.5 74.5 32.8 74.2 31 71.2 28.2 70 25.7 68.5 23.8",
-"71.5 36.8 69.3 34 69.5 31.8 66.5 29.5 64.5 29.5 61.8 29.8",
-"25 31.7 25 22 37 22",
-"25 22 25 20 24 20 24 19.5 15.5 23.4 11.9 23.5 4.2 19.1 -4.8 25 -8.7 27.7",
-"-2 35.1 -1.7 32 -3.8 30.9 -8.7 28.7"
-];
-const STATES=[
-"-50.8 0.1 -52.3 0.9 -54.5 2.2",
-"-54.5 2.2 -56.5 -0.5 -57.5 -2 -57.3 -4.5 -58.1 -6.5 -58.4 -8.5",
-"-64.6 1.9 -63.5 -0.2 -61.3 -0.9 -59.6 0.8",
-"-73.2 -7.4 -70.8 -7.2 -68.6 -7.5 -66.6 -9.8 -65.3 -9.8",
-"-58.4 -8.5 -60.5 -9.8 -63.5 -8.4 -65.3 -9.8",
-"-60.4 -13.3 -60.5 -11 -60.5 -9.8",
-"-58.4 -8.5 -55.5 -9.3 -52.5 -9.5 -50.3 -9.5",
-"-50.3 -9.5 -49.3 -8.4 -48.4 -6.8 -48.4 -5.6",
-"-46.1 -1.1 -46.2 -3.5 -47.3 -5.3 -48.4 -5.6",
-"-48.4 -5.6 -47.5 -7 -46 -9 -45.8 -9.5",
-"-41.9 -2.8 -42.4 -4.5 -43.3 -6 -44.4 -7.7 -45.5 -9 -45.8 -9.5",
-"-41.2 -2.9 -41.5 -4 -41 -5.4 -40.5 -7.3",
-"-37.2 -4.8 -38.3 -5.2 -38.3 -6.5 -39.5 -7.2 -40.5 -7.3",
-"-35.1 -6.4 -36.2 -6.5 -37.2 -6.3 -38.3 -6.5",
-"-35 -7.4 -36.5 -7.3 -37.9 -7.7 -38.6 -7.3",
-"-35.2 -9.2 -36.5 -9.3 -37.4 -9.2",
-"-36.4 -10.5 -37.2 -9.1",
-"-37.4 -11.5 -38.2 -10.3",
-"-41.3 -9.5 -40 -9 -38.2 -9",
-"-45.8 -9.5 -44 -10.5 -42.6 -10.2 -41.4 -9.3",
-"-45.8 -9.5 -46.4 -12.8 -46.2 -14.2 -46 -15.5",
-"-50.5 -13 -46.4 -12.8 -46 -10",
-"-50.3 -9.5 -50.6 -13 -49.8 -13.6 -47.8 -12.6 -46.4 -12.8",
-"-46 -15.5 -44.5 -15.5 -43.5 -15.8 -41.5 -15.9 -39.8 -17.2",
-"-39.7 -17.8 -39.8 -18.3 -41.3 -19.9 -41.8 -20.8 -41 -21.3",
-"-41.5 -21.3 -42.4 -22.2 -44.5 -22.3 -44.8 -22.5",
-"-44.8 -22.5 -46 -22.7 -46.6 -22.2 -47.4 -20.9 -47.2 -20 -49 -20 -50.5 -20.1",
-"-50.4 -20 -50 -19 -48.5 -18.4 -48.5 -17.3 -47.3 -16.5 -46 -15.5",
-"-47.3 -15.5 -47.3 -16.3 -48.2 -16.3 -48.2 -15.5",
-"-50.5 -13 -51.9 -14.2 -51.7 -15.6 -51.1 -17 -52.6 -17.5 -52.5 -18.2",
-"-57.5 -17.5 -55.5 -17.8 -53.5 -18.2 -52.9 -19.2 -52 -20 -51.5 -20.2",
-"-51.5 -20.2 -52 -22 -53.1 -22.7",
-"-54.6 -24 -53 -22.9 -53.1 -22.7 -50 -23.7 -49.2 -24.2 -48 -25.3",
-"-53.7 -26.1 -53.8 -26.3 -50.5 -26.6 -49.2 -25.9",
-"-53.8 -27.2 -51.5 -28.2 -50 -28.4 -49.7 -29.3"
-];
-const UF=[["AM",-64,-4,5],["PA",-52.5,-4,5],["MT",-55.5,-13,5],["GO",-49.5,-15.5,6],["MG",-44.5,-18.5,5],["BA",-42,-12.5,5],["TO",-48.2,-10.2,7],["MA",-45,-5,6],["PI",-43,-7.5,7],["CE",-39.2,-5.2,8],["RN",-36.5,-5.7,9],["PB",-36.7,-7.1,10],["PE",-37.8,-8.3,8],["AL",-36.6,-9.6,11],["SE",-37.4,-10.6,11],["ES",-40.7,-19.6,9],["RJ",-42.7,-22.3,9],["SP",-48.5,-22,6],["PR",-51.5,-24.6,7],["SC",-50.5,-27.3,8],["RS",-53.5,-29.5,6],["MS",-54.8,-20.5,6],["RO",-62.8,-10.9,7],["AC",-70.5,-9.2,7],["RR",-61.4,2.1,7],["AP",-51.9,1.5,8],["DF",-47.8,-15.8,12]];
-const CTRY=[["Brasil",-52,-10,1.8],["Argentina",-65,-35,2.2],["Peru",-75,-10,3],["Colômbia",-73,4,3],["Venezuela",-66,7,3.5],["Bolívia",-64,-17,3.5],["Paraguai",-58,-23,4],["Uruguai",-56,-33,5],["Equador",-78,-1.4,5],["EUA",-98,39,1.8],["Canadá",-100,60,1.8],["México",-102,24,2.2],["Groenlândia",-42,72,2],["Reino Unido",-2,54,5],["França",2.5,46.5,4],["Espanha",-3.5,40,4],["Portugal",-8,39.7,6],["Itália",12.5,42.5,5],["Alemanha",10.5,51.2,5],["Polônia",19,52,5],["Ucrânia",31.5,49,4],["Rússia",95,62,1.5],["Cazaquistão",67,48,3],["China",103,35,1.8],["Índia",79,22,2.2],["Japão",138,37,5],["Indonésia",115,-2,3],["Austrália",134,-25,1.8],["Egito",30,26.5,3.5],["Argélia",3,28,2.5],["Líbia",17,27,3],["Nigéria",8,9.5,4],["Etiópia",40,8,4],["Congo",23,-3,3],["Tanzânia",35,-6.5,4],["África do Sul",24,-29,3],["Angola",17.5,-12.5,4],["Arábia Saudita",45,24,3],["Irã",54,32.5,3.5],["Turquia",35,39,4],["Paquistão",69.5,30,4],["Mongólia",103,46.5,3.5],["Tailândia",101,15,5],["Mianmar",96.5,21.5,5],["Filipinas",122,12.5,5],["Nova Zelândia",172,-41.5,5],["Madagascar",46.7,-19.5,5],["Sudão",30,15.5,4],["Mali",-3.5,17,4],["Níger",9,17,4],["Chade",18.5,15,4],["Moçambique",35,-17.5,5],["Zâmbia",27.5,-13.5,5],["Quênia",38,0.5,5],["Noruega",9,61,5],["Suécia",16,62.5,5],["Finlândia",26,64,5]];
-const CITY=[["São Paulo",-46.6,-23.6,6],["Rio de Janeiro",-43.2,-22.9,6],["Brasília",-47.9,-15.8,5],["Belo Horizonte",-43.9,-19.9,7],["Curitiba",-49.3,-25.4,7],["Porto Alegre",-51.2,-30,7],["Salvador",-38.5,-13,6],["Recife",-34.9,-8.05,7],["Fortaleza",-38.5,-3.7,7],["Manaus",-60,-3.1,6],["Belém",-48.5,-1.45,7],["Buenos Aires",-58.4,-34.6,6],["Santiago",-70.7,-33.4,6],["Lima",-77,-12,6],["Bogotá",-74.1,4.7,6],["Cidade do México",-99.1,19.4,6],["Nova York",-74,40.7,6],["Los Angeles",-118.2,34,6],["Miami",-80.2,25.8,6],["Toronto",-79.4,43.7,7],["Londres",-0.1,51.5,6],["Paris",2.35,48.9,6],["Lisboa",-9.1,38.7,7],["Madri",-3.7,40.4,7],["Berlim",13.4,52.5,7],["Roma",12.5,41.9,7],["Moscou",37.6,55.8,6],["Istambul",29,41,7],["Cairo",31.2,30,6],["Lagos",3.4,6.5,7],["Joanesburgo",28,-26.2,6],["Dubai",55.3,25.2,7],["Mumbai",72.9,19.1,6],["Délhi",77.2,28.6,6],["Pequim",116.4,39.9,6],["Xangai",121.5,31.2,6],["Tóquio",139.7,35.7,6],["Seul",127,37.6,7],["Singapura",103.8,1.35,7],["Sydney",151.2,-33.9,6]];
-const SVGNS="http://www.w3.org/2000/svg",MW=360,MH=150;
-let vw={cx:180,cy:75,k:1},svg=null,gMk=null,mapEl=null,popI=-1,mapFitted=false,drag=false;
-function el(n,a,p){var e=document.createElementNS(SVGNS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
-function poly(s,p,o){var n=s.split(" ").map(Number),d="";for(var i=0;i<n.length;i+=2)d+=(i?"L":"M")+(n[i]+180).toFixed(1)+" "+(85-n[i+1]).toFixed(1);el("path",{d:d+(o?"":"Z")},p);}
-function size(){return{W:mapEl.clientWidth||1,H:mapEl.clientHeight||1};}
-function clampV(){
-  var s=size();
-  vw.k=Math.min(60,Math.max(Math.max(1,MW*s.H/(s.W*MH)),vw.k));
-  var w=MW/vw.k,h=w*s.H/s.W;
-  vw.cx=Math.min(MW-w/2,Math.max(w/2,vw.cx));
-  vw.cy=Math.min(MH-h/2,Math.max(h/2,vw.cy));
-}
-function applyView(){
-  clampV();
-  var s=size(),w=MW/vw.k,h=w*s.H/s.W,ppu=s.W/w;
-  svg.setAttribute("viewBox",(vw.cx-w/2)+" "+(vw.cy-h/2)+" "+w+" "+h);
-  [].forEach.call(gMk.children,function(g){var n=+g.dataset.n||1,rp=6+Math.min(12,(Math.sqrt(n)-1)*4),c=g.children;c[0].setAttribute("r",(rp+9)/ppu);c[1].setAttribute("r",rp/ppu);c[2].setAttribute("font-size",11/ppu);});
-  svg.querySelector(".st").style.display=vw.k>=3.5?"":"none";
-  [].forEach.call(svg.querySelectorAll(".lbl>*"),function(t){var on=vw.k>=+t.getAttribute("data-k");t.style.display=on?"":"none";if(!on)return;var c=t.getAttribute("class");if(c==="cd")t.setAttribute("r",2.2/ppu);else{t.setAttribute("font-size",(c==="ct"?10:9.5)/ppu);if(c==="cy")t.setAttribute("dx",5/ppu);}});
-  placePop();
-}
-function zoomAt(sx,sy,f){
-  var s=size(),w=MW/vw.k,ppu=s.W/w,wx=vw.cx-w/2+sx/ppu,wy=vw.cy-w*s.H/s.W/2+sy/ppu;
-  vw.k=Math.min(60,vw.k*f);clampV();
-  var w2=MW/vw.k,p2=s.W/w2;
-  vw.cx=wx-sx/p2+w2/2;vw.cy=wy-sy/p2+w2*s.H/s.W/2;
-  applyView();
-}
-function fit(){
-  var pts=testsView.filter(function(r){return r.lat||r.lon;});
-  if(!pts.length){vw={cx:180,cy:75,k:1};applyView();return;}
-  var s=size(),x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  pts.forEach(function(r){var x=r.lon+180,y=85-r.lat;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);});
-  var w=Math.max((x1-x0)*1.4+6,((y1-y0)*1.4+6)*s.W/s.H,40);
-  vw.k=MW/w;vw.cx=(x0+x1)/2;vw.cy=(y0+y1)/2;applyView();
-}
 let groups=[];
 function buildGroups(){
   var m={};groups=[];
@@ -844,113 +643,9 @@ function renderRegions(){
   if($("statregions"))$("statregions").textContent=t||"–";
   if(researchState==="loading"){var sk="";for(var i=0;i<4;i++)sk+='<li style="display:block"><span class="sk" style="height:13px"></span></li>';el.innerHTML=sk;return;}
   if(!groups.length){el.innerHTML='<li class="empty" style="display:block">Sem dados ainda.</li>';return;}
-  var mundo=paisSel!=="BR";
   el.innerHTML='<li class="h"><span>Região</span><span>Testes</span><span>Download</span><span>Upload</span><span>Ping</span></li>'+groups.map(function(g,gi){
-    var attrs=mundo?' data-g="'+gi+'" tabindex="0" role="button" aria-label="Ver '+esc(g.name)+' no mapa"':"";
-    return '<li'+attrs+'><span>'+gname(g)+'</span><span data-label="Testes">'+g.n+'</span><span data-label="Download" style="color:var(--dl)">'+fmt(g.d)+' Mbps</span><span data-label="Upload" style="color:var(--ul)">'+fmt(g.u)+' Mbps</span><span data-label="Ping">'+fmtMs(g.p)+' ms</span></li>';
+    return '<li><span>'+gname(g)+'</span><span data-label="Testes">'+g.n+'</span><span data-label="Download" style="color:var(--dl)">'+fmt(g.d)+' Mbps</span><span data-label="Upload" style="color:var(--ul)">'+fmt(g.u)+' Mbps</span><span data-label="Ping">'+fmtMs(g.p)+' ms</span></li>';
   }).join("");
-}
-function focusGroup(gi){
-  if(paisSel==="BR")return;
-  var g=groups[gi];if(!g||!g.nc)return;
-  vw.cx=g.lon+180;vw.cy=85-g.lat;vw.k=Math.max(vw.k,6);applyView();showPop(gi);
-  mapEl.scrollIntoView({behavior:"smooth",block:"center"});
-}
-function closePop(){popI=-1;$("pop").hidden=true;}
-function showPop(gi){
-  var g=groups[gi];if(!g||!g.nc)return;popI=gi;
-  var r=testsView[g.i],when=new Date(r.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-  var p=$("pop");
-  p.innerHTML='<button class="x" type="button" aria-label="Fechar">×</button><b>'+gname(g)+'</b><br>'+g.n+(g.n>1?' testes':' teste')+'<br>Download médio: '+fmt(g.d)+' Mbps<br>Upload médio: '+fmt(g.u)+' Mbps<br>Ping médio: '+fmtMs(g.p)+' ms<br><i>Último: '+esc(when)+(r.city?' · '+esc(r.city):'')+'</i><br><button class="more" type="button">Ver último teste</button>';
-  p.hidden=false;placePop();
-}
-function placePop(){
-  if(popI<0)return;
-  var g=groups[popI],p=$("pop");if(!g||!g.nc){closePop();return;}
-  var s=size(),w=MW/vw.k,h=w*s.H/s.W,ppu=s.W/w;
-  var sx=(g.lon+180-(vw.cx-w/2))*ppu,sy=(85-g.lat-(vw.cy-h/2))*ppu;
-  var pw=p.offsetWidth,ph=p.offsetHeight,rp=6+Math.min(12,(Math.sqrt(g.n)-1)*4);
-  var left=Math.min(s.W-pw-6,Math.max(6,sx-pw/2));
-  var top=sy-ph-rp-8;if(top<6)top=Math.min(s.H-ph-6,sy+rp+8);
-  p.style.left=left+"px";p.style.top=Math.max(6,top)+"px";
-}
-function initMap(){
-  if(svg)return;
-  mapEl=$("map");
-  svg=el("svg",{role:"img","aria-label":"Mapa-múndi com a localização dos testes",preserveAspectRatio:"xMidYMid meet"});
-  var g=el("g",{"class":"grat"},svg),i;
-  for(i=0;i<=360;i+=30)el("path",{d:"M"+i+" 0V"+MH},g);
-  for(i=-60;i<=80;i+=20)el("path",{d:"M0 "+(85-i)+"H"+MW},g);
-  var land=el("g",{"class":"land"},svg);LAND.forEach(function(s){poly(s,land);});
-  var sea=el("g",{"class":"sea"},svg);SEAS.forEach(function(s){poly(s,sea);});
-  var bd=el("g",{"class":"bord"},svg);BORD.forEach(function(s){poly(s,bd,1);});
-  var sb=el("g",{"class":"st"},svg);STATES.forEach(function(s){poly(s,sb,1);});
-  var lb=el("g",{"class":"lbl"},svg);
-  CTRY.forEach(function(c){var t=el("text",{"class":"ct",x:(c[1]+180).toFixed(1),y:(85-c[2]).toFixed(1),"data-k":c[3]},lb);t.textContent=c[0];});
-  CITY.forEach(function(c){var x=(c[1]+180).toFixed(2),y=(85-c[2]).toFixed(2);el("circle",{"class":"cd",cx:x,cy:y,"data-k":c[3]},lb);var t=el("text",{"class":"cy",x:x,y:y,"data-k":c[3]},lb);t.textContent=c[0];});
-  UF.forEach(function(c){var t=el("text",{"class":"uf",x:(c[1]+180).toFixed(1),y:(85-c[2]).toFixed(1),"data-k":c[3]},lb);t.textContent=c[0];});
-  gMk=el("g",{},svg);
-  mapEl.insertBefore(svg,mapEl.firstChild);
-  var msk=$("map-sk");if(msk)msk.remove();   /* tira o skeleton do mapa quando o SVG real entra */
-  var ptrs={},pd=0;
-  var dist=function(){var a=Object.keys(ptrs).map(function(k){return ptrs[k];});return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
-  mapEl.addEventListener("pointerdown",function(e){
-    if(e.target.closest(".mc,.pop"))return;
-    if(!Object.keys(ptrs).length)drag=false;
-    ptrs[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};pd=dist();
-  });
-  mapEl.addEventListener("pointermove",function(e){
-    var p=ptrs[e.pointerId];if(!p)return;
-    var n=Object.keys(ptrs).length,s=size(),ppu=s.W/(MW/vw.k);
-    if(!drag){if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<5)return;drag=true;try{mapEl.setPointerCapture(e.pointerId);}catch(x){}}
-    if(n===1){vw.cx-=(e.clientX-p.x)/ppu;vw.cy-=(e.clientY-p.y)/ppu;p.x=e.clientX;p.y=e.clientY;applyView();}
-    else{
-      p.x=e.clientX;p.y=e.clientY;var d=dist(),rc=mapEl.getBoundingClientRect(),a=Object.keys(ptrs).map(function(k){return ptrs[k];});
-      if(pd&&d)zoomAt((a[0].x+a[1].x)/2-rc.left,(a[0].y+a[1].y)/2-rc.top,d/pd);
-      pd=d;
-    }
-  });
-  var up=function(e){delete ptrs[e.pointerId];pd=0;};
-  mapEl.addEventListener("pointerup",up);mapEl.addEventListener("pointercancel",up);
-  mapEl.addEventListener("wheel",function(e){e.preventDefault();var rc=mapEl.getBoundingClientRect();zoomAt(e.clientX-rc.left,e.clientY-rc.top,e.deltaY<0?1.3:1/1.3);},{passive:false});
-  mapEl.addEventListener("click",function(e){
-    if(drag){drag=false;return;}
-    if(e.target.closest(".mc,.pop"))return;
-    var m=e.target.closest("g.mk");if(m)showPop(+m.dataset.g);else closePop();
-  });
-  gMk.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var m=e.target.closest("g.mk");if(m){e.preventDefault();showPop(+m.dataset.g);}}});
-  $("pop").addEventListener("click",function(e){
-    if(e.target.closest(".x"))closePop();
-    else if(e.target.closest(".more")&&popI>=0)openDetails(groups[popI].i);
-  });
-  document.querySelector(".mc").addEventListener("click",function(e){
-    var b=e.target.closest("button");if(!b)return;
-    var s=size();
-    if(b.dataset.z==="in")zoomAt(s.W/2,s.H/2,1.6);
-    else if(b.dataset.z==="out")zoomAt(s.W/2,s.H/2,1/1.6);
-    else fit();
-  });
-  var rg=$("reg");
-  rg.addEventListener("click",function(e){var li=e.target.closest("li[data-g]");if(li)focusGroup(+li.dataset.g);});
-  rg.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var li=e.target.closest("li[data-g]");if(li){e.preventDefault();focusGroup(+li.dataset.g);}}});
-  window.addEventListener("resize",function(){if(svg)applyView();});
-  applyView();
-}
-function renderMap(){
-  buildGroups();renderRegions();
-  if(!svg)return;
-  closePop();gMk.textContent="";
-  var any=0;
-  groups.forEach(function(g,gi){
-    if(!g.nc)return;any++;
-    var cx=(g.lon+180).toFixed(2),cy=(85-g.lat).toFixed(2);
-    var m=el("g",{"class":"mk","data-g":gi,"data-n":g.n,tabindex:"0",role:"button","aria-label":g.name+": "+g.n+" testes"},gMk);
-    el("circle",{"class":"hit",cx:cx,cy:cy,r:1},m);
-    el("circle",{"class":"dot",cx:cx,cy:cy,r:1},m);
-    var t=el("text",{"class":"cnt",x:cx,y:cy},m);t.textContent=g.n>1?g.n:"";
-  });
-  var vis=!$('worldMapWrap').hidden;
-  if(!mapFitted&&any&&vis){mapFitted=true;fit();}else if(vis)applyView();
 }
 function renderResearch(){
   var el=$("hist");
@@ -966,12 +661,12 @@ function renderResearch(){
     else if(researchState==="erro"&&!tests.length){el.innerHTML='<li class="empty" style="display:block">Não consegui carregar. <button id="rretry" type="button">Tentar novamente</button></li>';var b=$("rretry");if(b)b.onclick=function(){loadResearch();};}
     else if(!tests.length){el.innerHTML='<li class="empty" style="display:block">Nenhum teste registrado ainda. Faça um teste na página de velocidade e volte aqui.</li>';}
     else{el.innerHTML='<li class="empty" style="display:block">Nenhum teste deste país ainda.</li>';}
-    renderMap();
+    buildGroups();renderRegions();
     return;
   }
   el.innerHTML='<li class="h"><span>Quando</span><span>Download</span><span>Upload</span><span>Ping</span><span>País</span><span>Cidade</span><span>IP</span><span>Provedor</span><span>Navegador</span><span>Dispositivo</span></li>'+
     testsView.map(function(r,i){return '<li data-i="'+i+'" tabindex="0" role="button" aria-label="Ver detalhes do teste de '+new Date(r.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'" title="'+esc(r.srv)+(r.cls?" · "+esc(r.cls):"")+'"><span data-label="Quando">'+new Date(r.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</span><span data-label="Download" style="color:var(--dl)">'+fmt(r.d)+' Mbps</span><span data-label="Upload" style="color:var(--ul)">'+fmt(r.u)+' Mbps</span><span data-label="Ping">'+fmtMs(r.p)+' ms</span><span data-label="País">'+(r.cc||"–")+'</span><span data-label="Cidade">'+(r.city||"–")+'</span><span data-label="IP">'+(r.ip||"–")+'</span><span data-label="Provedor">'+(r.isp||"–")+'</span><span data-label="Navegador">'+(r.brw||"–")+'</span><span data-label="Dispositivo">'+(r.dev||"–")+'</span></li>';}).join("");
-  renderMap();
+  buildGroups();renderRegions();
 }
 function openDetails(i){
   var r=testsView[i];if(!r)return;
