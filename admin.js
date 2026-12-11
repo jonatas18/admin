@@ -116,6 +116,27 @@
 
 
   /* 4. API pública (ADMIN) ----------------------------------------------- */
+  /* Presença em tempo real: marca esta aba do Admin como online no mesmo
+     nó private/presence do site principal, então o cartão "Online agora"
+     conta quem está no site principal ou no Admin. O registro some
+     sozinho ao sair (onDisconnect) e volta sozinho se a rede cair e voltar. */
+  var presencaAdminIniciada = false;
+  function registrarPresencaAdmin(){
+    if(presencaAdminIniciada) return; presencaAdminIniciada = true;
+    try{
+      if(!window.firebase || !firebase.database) return;
+      firebase.database().ref(".info/connected").on("value", function(snap){
+        if(snap.val() === true){
+          try{
+            var ref = firebase.database().ref("private/presence").push();
+            ref.onDisconnect().remove();
+            ref.set({at:new Date().toISOString(), pg:"admin"});
+          }catch(e){}
+        }
+      });
+    }catch(e){}
+  }
+
   function fmtNum(opcoes){
     return function(n){
       try{ return Number(n||0).toLocaleString("pt-BR", opcoes); }
@@ -139,6 +160,7 @@
           document.documentElement.classList.add("auth-ok");
           var w = document.getElementById("who-name");
           if(w) w.textContent = "jonatasnapivosk";
+          registrarPresencaAdmin();
           if(typeof window.onAdminAuth === "function") window.onAdminAuth(user);
         }else if(user && !user.isAnonymous){
           location.replace("/login/?next="+encodeURIComponent(n)+"&denied=1");
