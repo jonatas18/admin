@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: mapa e detalhes dos testes de velocidade.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mapas/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-Qp14BXmOO/nByS9AYL5eNo8hKNWV23Hc1k2nCKw7HZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-5HVMjnMIvbfyOn/NU1OkirFLp4Op+tRGG7MfCLxMBzo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -561,6 +561,10 @@ function buildCountryOptions(){
   var counts={},names={};
   tests.forEach(function(r){var cc=r.cc||"";counts[cc]=(counts[cc]||0)+1;if(cc&&r.country)names[cc]=r.country;});
   if(paisDetectado&&!(paisDetectado in counts)){counts[paisDetectado]=0;if(!names[paisDetectado])names[paisDetectado]="";}
+  if(!("BR" in counts))counts["BR"]=0;
+  if(!("US" in counts))counts["US"]=0;
+  if(!names["BR"])names["BR"]="Brazil";
+  if(!names["US"])names["US"]="United States";
   if(!Object.keys(counts).length)counts={BR:0};
   var opts=Object.keys(counts).sort(function(a,b){
     if(a==="BR")return -1;if(b==="BR")return 1;
