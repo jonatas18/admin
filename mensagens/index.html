@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mensagens — Admin — jonatasnapivosk.com.br</title>
+<meta name="description" content="Painel administrativo: mensagens do formulário de suporte.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mensagens/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-cKjTpqNIsOBpd2l+jJ9LXolfS08CTEHasN+ioaoL0D0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="/admin.css?v=13">
+</head>
+<body>
+<header class="appbar" id="appbar"></header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Mensagens</h1><div class="sub"><span class="livetitle"><span class="livedot" aria-hidden="true"></span>Ao Vivo</span> · Mensagens enviadas pelo formulário de suporte do site.</div></div>
+      <div><button class="btn" id="btn-atualizar" type="button">Atualizar</button></div>
+    </div>
+    <p class="err" id="erro"></p>
+    <div class="card">
+      <h2>Caixa de entrada</h2>
+      <p class="hint" id="resumo">Carregando…</p>
+      <div id="lista">
+        <div class="sk-row"><span class="sk sk-tb" style="flex:1"></span></div>
+        <div class="sk-row"><span class="sk sk-tb" style="flex:1"></span></div>
+        <div class="sk-row"><span class="sk sk-tb" style="flex:1"></span></div>
+        <div class="sk-row"><span class="sk sk-tb" style="flex:1"></span></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="/admin.js?v=11"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var ult=null;
+  function fmtDataISO(at){
+    try{var d=new Date(at);if(isNaN(d))return "";return d.toLocaleString("pt-BR");}catch(e){return "";}
+  }
+  function badgeStatus(s){
+    if(s==="respondida")return '<span class="badge ok">Respondida</span>';
+    if(s==="lida")return '<span class="badge mut">Lida</span>';
+    return '<span class="badge warn">Nova</span>';
+  }
+  function renderizar(arr){
+    arr=arr.slice().sort(function(a,b){return new Date(b.at||0)-new Date(a.at||0);});
+    var novas=arr.filter(function(m){return m.status==="novo";}).length;
+    $("resumo").textContent=arr.length?(arr.length+" mensagem(ns) · "+novas+" nova(s)"):"Nenhuma mensagem ainda.";
+    var lista=$("lista");
+    if(!arr.length){
+      lista.innerHTML='<p class="mut">Nenhuma mensagem ainda. As mensagens enviadas pelo formulário de suporte do site aparecem aqui.</p>';
+      return;
+    }
+    var h="";
+    arr.forEach(function(m){
+      var st=m.status||"novo";
+      h+='<article class="card" style="margin-bottom:12px">';
+      h+='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong>'+ADMIN.esc(m.name||"")+'</strong>'+badgeStatus(st)+'</div>';
+      h+='<p class="mut" style="margin:6px 0 2px">'+ADMIN.esc(m.email||"")+' · '+ADMIN.esc(m.subject||"")+' · '+fmtDataISO(m.at)+'</p>';
+      h+='<p style="white-space:pre-wrap;margin:10px 0 12px">'+ADMIN.esc(m.message||"")+'</p>';
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+      if(st==="novo")h+='<button class="btn" type="button" data-acao="lida" data-key="'+ADMIN.esc(m._key)+'">Marcar como lida</button>';
+      if(st!=="respondida")h+='<button class="btn" type="button" data-acao="respondida" data-key="'+ADMIN.esc(m._key)+'">Marcar como respondida</button>';
+      h+='<button class="btn dan" type="button" data-acao="excluir" data-key="'+ADMIN.esc(m._key)+'">Excluir</button>';
+      h+='</div></article>';
+    });
+    lista.innerHTML=h;
+  }
+  $("lista").addEventListener("click",function(ev){
+    var b=ev.target.closest("button[data-acao]");
+    if(!b)return;
+    var key=b.getAttribute("data-key"),acao=b.getAttribute("data-acao");
+    var ref=firebase.database().ref("private/support/"+key);
+    if(acao==="excluir"){
+      if(!confirm("Excluir esta mensagem?"))return;
+      ref.remove().catch(function(e){$("erro").textContent="Não foi possível excluir: "+(e&&e.message||e);});
+      return;
+    }
+    ref.update({status:acao}).catch(function(e){$("erro").textContent="Não foi possível atualizar: "+(e&&e.message||e);});
+  });
+  function iniciarTempoReal(){
+    $("erro").textContent="";
+    ADMIN.ouvirNo("private/support",200,function(arr){
+      ult=arr;
+      renderizar(arr);
+    });
+  }
+  $("btn-atualizar").addEventListener("click",function(){if(ult)renderizar(ult);});
+  window.onAdminAuth=function(){iniciarTempoReal();};
+  ADMIN.guard("/mensagens/");
+})();
+</script>
+</body>
+</html>
