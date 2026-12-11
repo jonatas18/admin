@@ -8,7 +8,7 @@
 <meta name="description" content="Painel administrativo: servidores.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/servidores/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-MquQv9T5jtq+/OAE2KziLkvNRqpL7W8dXvhBbnXkq64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-qRKBmC6XGxPOx3kOPLfm+6Zxf9hjw4nyux/Zqw4NK54='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://speed.cloudflare.com https://ndt7.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=13">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -88,22 +88,10 @@
     });
   }
   function carregar(){
-    if(ultHist) renderizar(ultHist, fimAtualizar);
-  }
-  /* dots enquanto verifica; o temporizador é só uma segurança caso uma sonda trave */
-  var atualizando=false, timerAtualizar=null;
-  function fimAtualizar(){
-    if(!atualizando) return; atualizando=false;
-    if(timerAtualizar){ clearTimeout(timerAtualizar); timerAtualizar=null; }
-    if(window.Loading) Loading.dotOff($("btn-atualizar"), "Atualizar");
+    if(ultHist) renderizar(ultHist);
   }
   $("btn-atualizar").addEventListener("click", function(){
-    if(atualizando) return;
-    atualizando=true;
-    if(window.Loading) Loading.dotOn($("btn-atualizar"), "Atualizando…");
-    timerAtualizar=setTimeout(fimAtualizar, 20000);
     carregar();
-    if(!ultHist) fimAtualizar();
   });
   window.onAdminAuth=function(){ iniciarTempoReal(); };
   ADMIN.guard("/servidores/");
