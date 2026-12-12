@@ -8,7 +8,14 @@
 <meta name="description" content="Painel administrativo: mapa e detalhes dos testes de velocidade.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/mapas/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-miOi7HqOVEZa9SVn/MogehlTB++LwbjhLkB/iu/JxTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-+YqFh48f8IawStl4/Dhlt2BJAScMZwRGBjtD8C2YjqA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ipapi.co https://speed.cloudflare.com https://*.measurementlab.net; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://monitor-site-d5110-default-rtdb.firebaseio.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
 <link rel="stylesheet" href="/admin.css?v=14">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
@@ -36,6 +43,7 @@
 .hist li:first-child{border-top:0}
 .hist .h{color:var(--muted);font-size:.78rem}
 .hist li[data-i]{cursor:pointer}
+.hist li[data-i] span{cursor:pointer} /* Safari iOS: o toque no texto só vira clique se ele for clicavel */
 .hist li[data-i]:hover{background:#ffffff06}
 .hist li[data-i]:focus-visible{outline:2px solid var(--dl);outline-offset:-2px}
 .hist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -52,7 +60,7 @@
 .main button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer}
 .main button:disabled{opacity:.55;cursor:default}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:10px 16px;font-size:.9rem}
-.sumwrap{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:20}
+.sumwrap{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:70}
 .sumwrap[hidden]{display:none}
 .sum{width:min(480px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 16px 40px #000c}
 .sum h2{margin:0 0 10px;font-size:1.05rem}
@@ -194,6 +202,7 @@ button.ghost{min-height:44px}
 .br-det-list{list-style:none;margin:12px 0 0;padding:0;font-size:.85rem}
 .br-det-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid var(--edge2);cursor:pointer}
 .br-det-list li:hover{background:#ffffff06}
+.br-det-list li span{cursor:pointer}
 .br-det-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .br-det-list li span:first-child{color:var(--muted)}
 @media (max-width:599px){
@@ -1634,7 +1643,7 @@ table.cc-tab tr.extra{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="/admin.js?v=16"></script>
+<script src="/admin.js?v=17"></script>
 <script>
 
 const $=id=>document.getElementById(id);
@@ -1672,8 +1681,19 @@ function loadResearch(){
   researchState="loading";renderAll();
   try{
     var ref=firebase.database().ref("private/research").orderByChild("at").limitToLast(100);
-    ref.once("value").then(function(snap){aplicarResearch(snap.val());}).catch(function(){if(!tests.length){researchState="erro";renderAll();}});
-    ref.on("value",function(snap){aplicarResearch(snap.val());});
+    var entregue=false;
+    /* primeira pintura via REST, sem esperar o websocket; o listener assume depois.
+       (Antes havia once()+on() no mesmo nó: o mesmo dado baixava duas vezes.) */
+    try{
+      var u=firebase.auth().currentUser;
+      if(u&&u.getIdToken)u.getIdToken().then(function(token){
+        return fetch(CFG.databaseURL+"/private/research.json?orderBy=%22at%22&limitToLast=100&auth="+encodeURIComponent(token),{cache:"no-store"});
+      }).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+        .then(function(dados){if(!entregue){entregue=true;aplicarResearch(dados);}})
+        .catch(function(){});
+    }catch(e){}
+    ref.on("value",function(snap){entregue=true;aplicarResearch(snap.val());},
+      function(){if(!tests.length&&!entregue){researchState="erro";renderAll();}});
   }catch(e){if(!tests.length){researchState="erro";renderAll();}}
 }
 /* ===== país selecionado + mapa do Brasil (igual a /estatisticas/) ===== */
@@ -2359,7 +2379,11 @@ function openDetails(i){
     cell("var(--line)","Provedor",esc(r.isp)||"–")+
     cell("var(--line)","Navegador",esc(r.brw)||"–")+
     cell("var(--line)","Dispositivo",esc(r.dev)||"–");
-  $("hwrap").hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";$("hclose").focus();
+  /* o modal precisa ficar fora do <main>: a animacao de entrada deixa um
+     transform permanente nele, e isso faz o position:fixed do modal se
+     posicionar em relacao a pagina inteira (abria no fim da pagina) */
+  if($("hwrap").parentNode!==document.body)document.body.appendChild($("hwrap"));
+  $("hwrap").hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";try{$("hclose").focus({preventScroll:true});}catch(e){$("hclose").focus();}
 }
 function closeDetails(){$("hwrap").hidden=true;document.body.style.overflow="";document.documentElement.style.overflow="";}
 $("hclose").onclick=closeDetails;

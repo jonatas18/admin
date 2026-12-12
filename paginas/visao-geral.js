@@ -206,20 +206,23 @@
   var ultHist = null, ultRes = null;
 
   /* desenha tudo com os dados mais recentes já recebidos */
+  /* desenha cada parte assim que o nó dela chega: os KPIs e as recentes
+     (histórico público) não esperam a pesquisa privada, e vice-versa */
   function renderizar(){
-    if(!ultHist || !ultRes) return;
     var A = window.ADMIN;
     var agora = Date.now();
-    var resumo = resumir(ultHist, agora);
-    mostrarKpis(resumo, ultHist);
-    texto("k-usuarios", A.fmtInt(ipsDistintos(ultRes)));
-
-    desenharGrafico(medicoesPorDia(ultHist, agora));
-    texto("graf-dia-leg", "Total nos últimos 30 dias: " + A.fmtInt(resumo.d30) + " medições.");
-
-    mostrarRecentes(ultHist);
-    mostrarTop($("por-op"),  contarPor(ultRes, "isp"), "Operadora");
-    mostrarTop($("por-nav"), contarPor(ultRes, "brw"), "Navegador");
+    if(ultHist){
+      var resumo = resumir(ultHist, agora);
+      mostrarKpis(resumo, ultHist);
+      desenharGrafico(medicoesPorDia(ultHist, agora));
+      texto("graf-dia-leg", "Total nos últimos 30 dias: " + A.fmtInt(resumo.d30) + " medições.");
+      mostrarRecentes(ultHist);
+    }
+    if(ultRes){
+      texto("k-usuarios", A.fmtInt(ipsDistintos(ultRes)));
+      mostrarTop($("por-op"),  contarPor(ultRes, "isp"), "Operadora");
+      mostrarTop($("por-nav"), contarPor(ultRes, "brw"), "Navegador");
+    }
   }
 
   /* ouve os dois nós: cada teste novo redesenha a página na hora, sem recarregar */

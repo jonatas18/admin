@@ -202,16 +202,44 @@
       });
     },
 
-    /* ouve um nó em tempo real; cb recebe o array ordenado por 'at' a cada mudança (e na hora). Retorna função para parar de ouvir. */
+    /* ouve um nó em tempo real; cb recebe o array ordenado por 'at' a cada mudança (e na hora). Retorna função para parar de ouvir.
+       Primeira pintura via REST (igual ao site principal): a leitura HTTP costuma
+       chegar antes do websocket terminar de conectar; o listener em tempo real
+       continua ligado e assume nas mudanças seguintes. Quem chegar primeiro
+       desenha; a resposta REST atrasada nunca sobrescreve dado mais novo. */
     ouvirNo: function(path, limit, cb){
       var ref = firebase.database().ref(path).orderByChild("at").limitToLast(limit||200);
+      var entregue = false;
       var fn = function(snap){
         var out=[];
         snap.forEach(function(ch){ var v=ch.val()||{}; v._key=ch.key; out.push(v); });
         out.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+        entregue = true;
         cb(out);
       };
       ref.on("value", fn);
+      try{
+        var url = FIREBASE_CFG.databaseURL + "/" + path + ".json?orderBy=%22at%22&limitToLast=" + (limit||200);
+        var buscar = function(token){
+          fetch(url + (token ? "&auth=" + encodeURIComponent(token) : ""), {cache:"no-store"})
+            .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+            .then(function(dados){
+              if(entregue) return;
+              var out = [];
+              if(dados) Object.keys(dados).forEach(function(k){ var v=dados[k]||{}; v._key=k; out.push(v); });
+              out.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+              entregue = true;
+              cb(out);
+            })
+            .catch(function(){ /* sem REST: o listener em tempo real entrega */ });
+        };
+        if(path.indexOf("public/") === 0){
+          buscar(null);
+        }else{
+          var u = firebase.auth().currentUser;
+          if(u && u.getIdToken) u.getIdToken().then(buscar).catch(function(){});
+        }
+      }catch(e){}
       return function(){ ref.off("value", fn); };
     }
   };
