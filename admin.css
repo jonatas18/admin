@@ -35,11 +35,11 @@
 
 /* 2. Base ------------------------------------------------------------------ */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background-color:var(--bg)}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
-  font-size:15px; line-height:1.5; min-height:100vh; min-height:100dvh;
+  font-size:15px; line-height:1.5; min-height:100vh; min-height:100lvh;
 }
 a{color:var(--acc); text-decoration:none}
 a:hover{text-decoration:underline}
