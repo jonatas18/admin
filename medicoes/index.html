@@ -8,10 +8,18 @@
 <meta name="description" content="Painel administrativo: listagem de medições.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://admin.jonatasnapivosk.com.br/medicoes/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-QQFTG0BlL6SXc5nGgOhe5enoAyx3y0coib4R7tqQSfc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://apis.google.com https://*.firebaseio.com 'self' https://www.gstatic.com 'sha256-sv+2lQ0elsYtDgjHn6uBznOF3sGVkB0d6drF87fNwEc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseio.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="/admin.css?v=14">
 <link rel="stylesheet" href="/loading.css?v=1">
 <script src="/loading.js?v=1"></script>
+<style>
+/* linha tocável abre o detalhe; botão Ver fixo à direita, visível sem rolar a tabela */
+#tb tr[data-det-row]{cursor:pointer}
+#tb tr[data-det-row]:active td{background:var(--panel2)}
+#tb td:last-child, table thead th:last-child{position:sticky; right:0; background:var(--panel)}
+#tb tr[data-det-row]:active td:last-child{background:var(--panel2)}
+#detalhe{scroll-margin-top:calc(var(--appbar-h) + 10px)}
+</style>
 </head>
 <body>
 <header class="appbar" id="appbar"></header>
@@ -123,16 +131,16 @@
       var r=RES_MAP[t._key]||{};
       var prob=statusDe(t);
       var st = prob.length? '<span class="badge bad">Inválido</span>' : '<span class="badge ok">OK</span>';
-      h+='<tr><td class="mono">'+ADMIN.esc(t._key||"")+'</td><td>'+ADMIN.fmtData(t.at)+'</td>'
+      h+='<tr data-det-row="'+ADMIN.esc(t._key||"")+'" title="Abrir detalhe da medição"><td class="mono">'+ADMIN.esc(t._key||"")+'</td><td>'+ADMIN.fmtData(t.at)+'</td>'
         +'<td class="num">'+(typeof t.d==="number"?ADMIN.fmt1(t.d):"–")+'</td>'
         +'<td class="num">'+(typeof t.u==="number"?ADMIN.fmt1(t.u):"–")+'</td>'
         +'<td class="num">'+(typeof t.p==="number"?ADMIN.fmt1(t.p):"–")+'</td>'
         +'<td class="num">'+(typeof t.jit==="number"?ADMIN.fmt1(t.jit):"–")+'</td>'
         +'<td>'+ADMIN.esc(t.srv||"")+'</td>'
-        +'<td>'+ADMIN.esc(r.isp||"")+'</td>'
-        +'<td>'+ADMIN.esc(r.brw||"")+'</td>'
-        +'<td>'+ADMIN.esc(r.dev||"")+'</td>'
-        +'<td>'+ADMIN.esc(porUF(r))+'</td>'
+        +'<td>'+ADMIN.esc(r.isp||t.isp||"")+'</td>'
+        +'<td>'+ADMIN.esc(r.brw||t.brw||"")+'</td>'
+        +'<td>'+ADMIN.esc(r.dev||t.dev||"")+'</td>'
+        +'<td>'+ADMIN.esc(t.uf||porUF(r))+'</td>'
         +'<td>'+st+'</td>'
         +'<td><button class="btn" data-det="'+ADMIN.esc(t._key||"")+'" type="button">Ver</button></td></tr>';
     });
@@ -145,7 +153,11 @@
     if(pa) pa.addEventListener("click", function(){ if(PAG>0){ PAG--; render(); } });
     if(pp) pp.addEventListener("click", function(){ if(PAG<paginas-1){ PAG++; render(); } });
     tb.querySelectorAll("button[data-det]").forEach(function(b){
-      b.addEventListener("click", function(){ mostrarDetalhe(b.getAttribute("data-det")); });
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); mostrarDetalhe(b.getAttribute("data-det")); });
+    });
+    /* tocar em qualquer ponto da linha abre o detalhe (no celular o botão fica fora da tela) */
+    tb.querySelectorAll("tr[data-det-row]").forEach(function(tr){
+      tr.addEventListener("click", function(){ mostrarDetalhe(tr.getAttribute("data-det-row")); });
     });
   }
   function mostrarDetalhe(key){
@@ -160,12 +172,14 @@
       ["Upload (Mbps)", (typeof t.u==="number"?ADMIN.fmt1(t.u):"–")],
       ["Ping (ms)", (typeof t.p==="number"?ADMIN.fmt1(t.p):"–")],
       ["Jitter (ms)", (typeof t.jit==="number"?ADMIN.fmt1(t.jit):"–")],
+      ["Perda de pacotes (%)", (typeof t.loss==="number"?ADMIN.fmt1(t.loss):"–")],
       ["Servidor", t.srv||"–"],
       ["Classificação", t.cls||"–"],
       ["País", t.cc||"–"],
-      ["Operadora", r.isp||"–"],
-      ["Navegador", r.brw||"–"],
-      ["Dispositivo", r.dev||"–"],
+      ["Região", t.uf||t.us||t.jp||t.fr||t.gb||t.ch||t.nl||t.de||t.cn||t.it||t.in||t.au||t.kr||t.id||t.mx||"–"],
+      ["Operadora", r.isp||t.isp||"–"],
+      ["Navegador", r.brw||t.brw||"–"],
+      ["Dispositivo", r.dev||t.dev||"–"],
       ["Cidade / Região", [r.city, r.region].filter(Boolean).join(" / ")||"–"],
       ["País (pesquisa)", r.country||"–"],
       ["Status", prob.length? ("Inválido: "+prob.join("; ")) : "OK"]
@@ -247,6 +261,11 @@
       preencherSelect("f-dev", Object.keys(devs));
       preencherSelect("f-loc", Object.keys(ufs));
       aplicarFiltros();
+      /* vindo da visão geral (?id=...): abre o detalhe desse teste uma vez */
+      if(!window.__detAberto){
+        var qid=new URLSearchParams(location.search).get("id");
+        if(qid && TODOS.some(function(x){ return x._key===qid; })){ window.__detAberto=true; mostrarDetalhe(qid); }
+      }
     }
     ADMIN.ouvirNo("public/history", 1000, function(h){ hist=h; atualizar(); });
     ADMIN.ouvirNo("private/research", 1000, function(r){ res=r; atualizar(); });

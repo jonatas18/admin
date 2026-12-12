@@ -155,9 +155,16 @@
     function c(v){ return ehNumero(v) ? A.fmt1(v) : "–"; }
     var h = '<table><thead><tr><th>Data</th><th class="num">Down</th><th class="num">Up</th><th class="num">Ping</th><th>Servidor</th></tr></thead><tbody>';
     rec.forEach(function(t){
-      h += '<tr><td>'+A.fmtData(t.at)+'</td><td class="num">'+c(t.d)+'</td><td class="num">'+c(t.u)+'</td><td class="num">'+c(t.p)+'</td><td>'+A.esc(t.srv||"")+'</td></tr>';
+      h += '<tr data-abrir="'+A.esc(t._key||"")+'" title="Abrir detalhe da medição" style="cursor:pointer"><td>'+A.fmtData(t.at)+'</td><td class="num">'+c(t.d)+'</td><td class="num">'+c(t.u)+'</td><td class="num">'+c(t.p)+'</td><td>'+A.esc(t.srv||"")+'</td></tr>';
     });
     el.innerHTML = h + '</tbody></table>';
+    /* tocar numa medição recente abre o detalhe dela em Medições */
+    el.querySelectorAll("tr[data-abrir]").forEach(function(tr){
+      tr.addEventListener("click", function(){
+        var k = tr.getAttribute("data-abrir");
+        if(k) location.href = "/medicoes/?id=" + encodeURIComponent(k);
+      });
+    });
   }
 
   function mostrarTop(el, mapa, rotulo){
